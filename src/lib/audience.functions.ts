@@ -412,6 +412,8 @@ export const getSegments = createServerFn({ method: "POST" })
     type Agg = { ua: string; surfaces: Set<string>; days: Set<string>; acts: Record<string, number>; calls: number; keyed: number; usefulDays: Set<string>; users: Set<string>; reported: boolean };
     const actors = new Map<string, Agg>();
     let firstMcpOpAt: string | null = null;
+    const { InstallationTracker } = await import("@/lib/installations");
+    const tracker = new InstallationTracker();
     for (let from = 0; from < 300000; from += 1000) {
       const { data } = await client
         .from("access_events")
@@ -421,6 +423,7 @@ export const getSegments = createServerFn({ method: "POST" })
         .range(from, from + 999);
       const rows = (data ?? []) as any[];
       for (const r of rows) {
+        tracker.add({ actor: r.actor, ua: r.user_agent ?? "", apiKeyId: r.api_key_id ?? null, userId: r.user_id ?? null, surface: r.surface, path: r.path ?? null, at: String(r.created_at) });
         let a = actors.get(r.actor);
         if (!a) actors.set(r.actor, (a = { ua: r.user_agent ?? "", surfaces: new Set(), days: new Set(), acts: {}, calls: 0, keyed: 0, usefulDays: new Set(), users: new Set(), reported: false }));
         // Sticky: once a caller identifies as an AI agent client, a later generic UA (node, undici) never demotes it.
@@ -531,5 +534,8 @@ export const getSegments = createServerFn({ method: "POST" })
       lastNotifiedAt: (w.last_notified_at ?? null) as string | null,
     }));
     const watches = watchList.filter((w) => w.confirmedAt).length;
-    return { rows: [...out.values()].sort((x, y) => y.callers - x.callers), confirmedWatches: watches, watches: watchList, mcpTrackingSince: firstMcpOpAt, activation, funnel };
+    const todayDay = new Date().toISOString().slice(0, 10);
+    const windowStart = new Date(new Date(since).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const installations = tracker.build({ today: todayDay, windowStart, isInternal: isInternalCaller });
+    return { rows: [...out.values()].sort((x, y) => y.callers - x.callers), confirmedWatches: watches, watches: watchList, mcpTrackingSince: firstMcpOpAt, activation, funnel, installations };
   });

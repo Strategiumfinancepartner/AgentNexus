@@ -1,0 +1,1 @@
+- Installation KPIs (v2, from 2026-11-30) live in src/lib/installations.ts: key/account = confirmed, anonymous IP+specific client = estimated, IP+generic client = uncertain, never joined across IPs; browser views are web, not adoption. Why: an IP is not an installation and retention must not be inflated.

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyAccess } from "@/lib/registry.functions";
 import { getAudience, getSegments } from "@/lib/audience.functions";
+import { INSTALLATION_DEFINITIONS } from "@/lib/installations";
 import { AppShell } from "@/components/app-shell";
 import { ctaKeyFunnel } from "@/lib/entry-cta";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -145,6 +146,9 @@ function AudiencePage() {
                 <TabsTrigger className="font-mono text-[11px] uppercase tracking-widest" value="entry-points">
                   Entry points
                 </TabsTrigger>
+                <TabsTrigger className="font-mono text-[11px] uppercase tracking-widest" value="installations">
+                  Installations
+                </TabsTrigger>
                 <TabsTrigger className="font-mono text-[11px] uppercase tracking-widest" value="funnel">
                   Funnel
                 </TabsTrigger>
@@ -201,6 +205,10 @@ function AudiencePage() {
                 </tbody>
               </table>
             </Section>
+              </TabsContent>
+
+              <TabsContent value="installations">
+                <InstallationsPanel />
               </TabsContent>
 
               <TabsContent value="funnel">
@@ -437,6 +445,80 @@ function AudiencePage() {
         )}
       </main>
     </AppShell>
+  );
+}
+
+function InstallationsPanel() {
+  const fetchSegments = useServerFn(getSegments);
+  const q = useQuery({ queryKey: ["segments"], queryFn: () => fetchSegments() });
+  if (q.isLoading) return <p className="mt-6 font-mono text-xs text-muted-foreground">Loading installations…</p>;
+  const r = q.data?.installations;
+  if (!r) return <p className="mt-6 font-mono text-xs text-destructive">Could not load installations.</p>;
+  const D = INSTALLATION_DEFINITIONS;
+  const n = (v: number) => v.toLocaleString("en-US");
+  const Card = ({ label, value, def }: { label: string; value: string; def?: string | undefined }) => (
+    <div className="rounded border border-border/60 bg-card/60 p-3 font-mono text-xs">
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className="text-2xl">{value}</div>
+      {def && <div className="mt-1 text-muted-foreground">{def}</div>}
+    </div>
+  );
+  const rate = (x: { eligible: number; retained: number; rate: number | null }) => (x.rate === null ? "—" : `${x.rate}% (${x.retained}/${x.eligible})`);
+  return (
+    <Section
+      title={`Installations & retention (KPI ${r.version}, window ${r.window.start} → ${r.window.today})`}
+      hint={`Definitions ${r.version} apply from ${r.reliableFrom}; earlier figures used actor-level counts and are not comparable. Cohorts start ${r.window.cohortStart} (7 quiet days required). Anonymous identity cannot be joined across IPs, so anonymous returns are a lower bound.`}
+    >
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <Card label="Raw requests" value={n(r.traffic.rawRequests)} def={D["raw"]} />
+        <Card label="Excluded automated" value={n(r.traffic.excludedRequests)} def={D["excluded"]} />
+        <Card label="Useful actions" value={n(r.traffic.usefulRequests)} def={D["useful"]} />
+        <Card label="Distinct actors" value={n(r.traffic.distinctActors)} def={`${D["actors"]} Web (browser) listing views apart: ${n(r.traffic.webListingViews)} from ${n(r.traffic.webActors)} actors.`} />
+        <Card label="Installations" value={n(r.installations.total)} def={D["installations"]} />
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Card label="Confirmed / estimated / uncertain" value={`${r.installations.confirmed} / ${r.installations.estimated} / ${r.installations.uncertain}`} />
+        <Card label="MCP / API (both)" value={`${r.installations.mcp} / ${r.installations.api} (${r.installations.both})`} def="Per channel; the global total counts an installation once." />
+        <Card label="CLI clients" value={n(r.installations.cli)} def="Attribute of the client, overlaps MCP/API, never added." />
+        <Card label="New (7 days) / recurring" value={`${r.installations.newLast7} / ${r.installations.recurring}`} def={D["recurring"]} />
+      </div>
+      <table className="mt-4 w-full text-left font-mono text-xs">
+        <thead className="bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground">
+          <tr><th className="px-3 py-2">Retention</th>{r.retention.all.map((x) => <th key={x.day} className="px-3 py-2 text-right">J+{x.day}</th>)}</tr>
+        </thead>
+        <tbody>
+          {(["all", "confirmedOnly", "mcp", "api", "cli"] as const).map((k) => (
+            <tr key={k} className="border-t border-border/40">
+              <td className="px-3 py-2">{k === "all" ? "All (deduplicated)" : k === "confirmedOnly" ? "Confirmed only" : k.toUpperCase()}</td>
+              {r.retention[k].map((x) => <td key={x.day} className="px-3 py-2 text-right">{rate(x)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1 font-mono text-[11px] text-muted-foreground">{D["retention"]}</p>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <table className="w-full text-left font-mono text-xs">
+          <thead className="bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground"><tr><th className="px-3 py-2">Active days</th><th className="px-3 py-2 text-right">Installations</th></tr></thead>
+          <tbody>{r.activeDays.map((h) => <tr key={h.label} className="border-t border-border/40"><td className="px-3 py-2">{h.label}</td><td className="px-3 py-2 text-right">{h.n}</td></tr>)}</tbody>
+        </table>
+        <table className="w-full text-left font-mono text-xs">
+          <thead className="bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground"><tr><th className="px-3 py-2">Excluded</th><th className="px-3 py-2 text-right">Installations</th><th className="px-3 py-2 text-right">Requests</th></tr></thead>
+          <tbody>{Object.entries(r.excluded).map(([k, v]) => <tr key={k} className="border-t border-border/40"><td className="px-3 py-2">{k.replace("_", " ")}</td><td className="px-3 py-2 text-right">{n(v.installations)}</td><td className="px-3 py-2 text-right">{n(v.requests)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <table className="mt-4 w-full text-left font-mono text-xs">
+        <thead className="bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground"><tr><th className="px-3 py-2">Cohort (ISO week of first useful action)</th><th className="px-3 py-2 text-right">Size</th><th className="px-3 py-2 text-right">J+1</th><th className="px-3 py-2 text-right">J+7</th></tr></thead>
+        <tbody>
+          {r.cohorts.map((c) => (
+            <tr key={c.week} className="border-t border-border/40">
+              <td className="px-3 py-2">{c.week}</td><td className="px-3 py-2 text-right">{c.size}</td>
+              <td className="px-3 py-2 text-right">{c.d1eligible ? `${c.d1}/${c.d1eligible}` : "not mature"}</td>
+              <td className="px-3 py-2 text-right">{c.d7eligible ? `${c.d7}/${c.size}` : "not mature"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Section>
   );
 }
 
