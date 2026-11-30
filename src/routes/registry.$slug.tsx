@@ -4,6 +4,7 @@ import { CopyExample } from "@/components/copy-example";
 import { KeyCallout } from "@/components/key-callout";
 import { FollowTool } from "@/components/follow-tool";
 import { alternativeTerm } from "@/lib/entry-cta";
+import { FeedbackPrompt } from "@/components/feedback-prompt";
 
 const ORIGIN = "https://agentnexus.app";
 
@@ -206,6 +207,8 @@ function EntryPage() {
           </dl>
 
           <FollowTool slug={entry.slug} name={entry.name} />
+          <p className="mt-3 text-xs text-muted-foreground">Own this service? <Link to="/registry/$slug/kit" params={{ slug: entry.slug }} className="text-primary">Get the publisher kit</Link></p>
+          <FeedbackPrompt context={`registry:${entry.slug}`} />
 
           <EntryCtas entry={entry} />
 

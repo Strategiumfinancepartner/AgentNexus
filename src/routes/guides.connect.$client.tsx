@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getClientGuide } from "@/lib/client-guides";
+import { INSTRUCTION_TARGETS, instructionsFor } from "@/lib/agent-instructions";
+import { CopyCode } from "@/components/copy-code";
 
 export const Route = createFileRoute("/guides/connect/$client")({
   loader: ({ params }) => {
@@ -49,6 +51,14 @@ function Guide() {
             </li>
           ))}
         </ol>
+        {INSTRUCTION_TARGETS[g.slug] && (
+          <section className="mt-12 border-t border-border/60 pt-8" aria-labelledby="permanent-instructions">
+            <h2 id="permanent-instructions" className="font-medium">Permanent instructions: when your agent should use Agent Nexus</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{INSTRUCTION_TARGETS[g.slug]!.note} Your agent then calls Agent Nexus only to discover, verify or replace a provider, never on every request.</p>
+            <CopyCode language={INSTRUCTION_TARGETS[g.slug]!.file} code={instructionsFor(g.slug)} />
+            <p className="text-sm text-muted-foreground">When a provider fails, see the <Link to="/guides/replace-a-provider" className="text-primary">provider replacement guide</Link>.</p>
+          </section>
+        )}
         <section className="mt-12 border-t border-border/60 pt-8">
           <h2 className="font-medium">Test it</h2>
           <p className="mt-2 text-sm text-muted-foreground">{g.verify}</p>

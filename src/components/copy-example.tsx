@@ -8,6 +8,7 @@ export function CopyExample({ command }: { command: string }) {
     try {
       await navigator.clipboard.writeText(command);
       setCopied(true);
+      window.dispatchEvent(new CustomEvent("nexus:copied"));
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // clipboard unavailable — the command stays selectable

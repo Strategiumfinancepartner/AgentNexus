@@ -15,6 +15,7 @@ import { Route as AgentsDottxtRouteImport } from './routes/agents[.]txt'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BestEmailApisRouteImport } from './routes/best-email-apis'
 import { Route as BestLinkedinApisRouteImport } from './routes/best-linkedin-apis'
+import { Route as BetaRouteImport } from './routes/beta'
 import { Route as CapabilitiesRouteImport } from './routes/capabilities'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as EntriesDotndjsonRouteImport } from './routes/entries[.]ndjson'
@@ -91,6 +92,7 @@ import { Route as GuidesAiQuickstartRouteImport } from './routes/guides.ai-quick
 import { Route as GuidesApiFallbacksRouteImport } from './routes/guides.api-fallbacks'
 import { Route as GuidesHealthReceiptsRouteImport } from './routes/guides.health-receipts'
 import { Route as GuidesN8nHealthCheckRouteImport } from './routes/guides.n8n-health-check'
+import { Route as GuidesReplaceAProviderRouteImport } from './routes/guides.replace-a-provider'
 import { Route as IsDownSlugRouteImport } from './routes/is-down.$slug'
 import { Route as McpSlugRouteImport } from './routes/mcp/$slug'
 import { Route as McpServerCardRouteImport } from './routes/mcp/server-card'
@@ -126,6 +128,7 @@ import { Route as McpChar91DotwellKnownChar93OauthProtectedResourceRouteImport }
 import { Route as McpChar91DotwellKnownChar93OwnersChar91DotChar93jsonRouteImport } from './routes/mcp/[.well-known]/owners[.]json'
 import { Route as McpV1IndexRouteImport } from './routes/mcp/v1/index'
 import { Route as McpV1ActionRouteImport } from './routes/mcp/v1/$action'
+import { Route as RegistrySlugKitRouteImport } from './routes/registry.$slug_.kit'
 import { Route as ApiPublicHealthCardSlugRouteImport } from './routes/api/public/health-card.$slug'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicRegistrySlugRouteImport } from './routes/api/public/registry.$slug'
@@ -159,6 +162,11 @@ const BestEmailApisRoute = BestEmailApisRouteImport.update({
 const BestLinkedinApisRoute = BestLinkedinApisRouteImport.update({
   id: '/best-linkedin-apis',
   path: '/best-linkedin-apis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BetaRoute = BetaRouteImport.update({
+  id: '/beta',
+  path: '/beta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CapabilitiesRoute = CapabilitiesRouteImport.update({
@@ -585,6 +593,11 @@ const GuidesN8nHealthCheckRoute = GuidesN8nHealthCheckRouteImport.update({
   path: '/guides/n8n-health-check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesReplaceAProviderRoute = GuidesReplaceAProviderRouteImport.update({
+  id: '/guides/replace-a-provider',
+  path: '/guides/replace-a-provider',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IsDownSlugRoute = IsDownSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -772,6 +785,11 @@ const McpV1ActionRoute = McpV1ActionRouteImport.update({
   path: '/v1/$action',
   getParentRoute: () => McpRoute,
 } as any)
+const RegistrySlugKitRoute = RegistrySlugKitRouteImport.update({
+  id: '/registry/$slug_/kit',
+  path: '/registry/$slug/kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHealthCardSlugRoute = ApiPublicHealthCardSlugRouteImport.update({
   id: '/api/public/health-card/$slug',
   path: '/api/public/health-card/$slug',
@@ -807,6 +825,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/best-email-apis': typeof BestEmailApisRoute
   '/best-linkedin-apis': typeof BestLinkedinApisRoute
+  '/beta': typeof BetaRoute
   '/capabilities': typeof CapabilitiesRoute
   '/connect': typeof ConnectRoute
   '/entries.ndjson': typeof EntriesDotndjsonRoute
@@ -881,6 +900,7 @@ export interface FileRoutesByFullPath {
   '/guides/api-fallbacks': typeof GuidesApiFallbacksRoute
   '/guides/health-receipts': typeof GuidesHealthReceiptsRoute
   '/guides/n8n-health-check': typeof GuidesN8nHealthCheckRoute
+  '/guides/replace-a-provider': typeof GuidesReplaceAProviderRoute
   '/is-down/$slug': typeof IsDownSlugRoute
   '/mcp/$slug': typeof McpSlugRoute
   '/mcp/server-card': typeof McpServerCardRoute
@@ -916,6 +936,7 @@ export interface FileRoutesByFullPath {
   '/mcp/.well-known/oauth-protected-resource': typeof McpChar91DotwellKnownChar93OauthProtectedResourceRoute
   '/mcp/.well-known/owners.json': typeof McpChar91DotwellKnownChar93OwnersChar91DotChar93jsonRoute
   '/mcp/v1/$action': typeof McpV1ActionRoute
+  '/registry/$slug/kit': typeof RegistrySlugKitRoute
   '/guides/connect/': typeof GuidesConnectIndexRoute
   '/mcp/v1/': typeof McpV1IndexRoute
   '/api/public/health-card/$slug': typeof ApiPublicHealthCardSlugRoute
@@ -930,6 +951,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/best-email-apis': typeof BestEmailApisRoute
   '/best-linkedin-apis': typeof BestLinkedinApisRoute
+  '/beta': typeof BetaRoute
   '/capabilities': typeof CapabilitiesRoute
   '/connect': typeof ConnectRoute
   '/entries.ndjson': typeof EntriesDotndjsonRoute
@@ -1004,6 +1026,7 @@ export interface FileRoutesByTo {
   '/guides/api-fallbacks': typeof GuidesApiFallbacksRoute
   '/guides/health-receipts': typeof GuidesHealthReceiptsRoute
   '/guides/n8n-health-check': typeof GuidesN8nHealthCheckRoute
+  '/guides/replace-a-provider': typeof GuidesReplaceAProviderRoute
   '/is-down/$slug': typeof IsDownSlugRoute
   '/mcp/$slug': typeof McpSlugRoute
   '/mcp/server-card': typeof McpServerCardRoute
@@ -1039,6 +1062,7 @@ export interface FileRoutesByTo {
   '/mcp/.well-known/oauth-protected-resource': typeof McpChar91DotwellKnownChar93OauthProtectedResourceRoute
   '/mcp/.well-known/owners.json': typeof McpChar91DotwellKnownChar93OwnersChar91DotChar93jsonRoute
   '/mcp/v1/$action': typeof McpV1ActionRoute
+  '/registry/$slug/kit': typeof RegistrySlugKitRoute
   '/guides/connect': typeof GuidesConnectIndexRoute
   '/mcp/v1': typeof McpV1IndexRoute
   '/api/public/health-card/$slug': typeof ApiPublicHealthCardSlugRoute
@@ -1055,6 +1079,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/best-email-apis': typeof BestEmailApisRoute
   '/best-linkedin-apis': typeof BestLinkedinApisRoute
+  '/beta': typeof BetaRoute
   '/capabilities': typeof CapabilitiesRoute
   '/connect': typeof ConnectRoute
   '/entries.ndjson': typeof EntriesDotndjsonRoute
@@ -1129,6 +1154,7 @@ export interface FileRoutesById {
   '/guides/api-fallbacks': typeof GuidesApiFallbacksRoute
   '/guides/health-receipts': typeof GuidesHealthReceiptsRoute
   '/guides/n8n-health-check': typeof GuidesN8nHealthCheckRoute
+  '/guides/replace-a-provider': typeof GuidesReplaceAProviderRoute
   '/is-down/$slug': typeof IsDownSlugRoute
   '/mcp/$slug': typeof McpSlugRoute
   '/mcp/server-card': typeof McpServerCardRoute
@@ -1164,6 +1190,7 @@ export interface FileRoutesById {
   '/mcp/.well-known/oauth-protected-resource': typeof McpChar91DotwellKnownChar93OauthProtectedResourceRoute
   '/mcp/.well-known/owners.json': typeof McpChar91DotwellKnownChar93OwnersChar91DotChar93jsonRoute
   '/mcp/v1/$action': typeof McpV1ActionRoute
+  '/registry/$slug_/kit': typeof RegistrySlugKitRoute
   '/guides/connect/': typeof GuidesConnectIndexRoute
   '/mcp/v1/': typeof McpV1IndexRoute
   '/api/public/health-card/$slug': typeof ApiPublicHealthCardSlugRoute
@@ -1180,6 +1207,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/best-email-apis'
     | '/best-linkedin-apis'
+    | '/beta'
     | '/capabilities'
     | '/connect'
     | '/entries.ndjson'
@@ -1254,6 +1282,7 @@ export interface FileRouteTypes {
     | '/guides/api-fallbacks'
     | '/guides/health-receipts'
     | '/guides/n8n-health-check'
+    | '/guides/replace-a-provider'
     | '/is-down/$slug'
     | '/mcp/$slug'
     | '/mcp/server-card'
@@ -1289,6 +1318,7 @@ export interface FileRouteTypes {
     | '/mcp/.well-known/oauth-protected-resource'
     | '/mcp/.well-known/owners.json'
     | '/mcp/v1/$action'
+    | '/registry/$slug/kit'
     | '/guides/connect/'
     | '/mcp/v1/'
     | '/api/public/health-card/$slug'
@@ -1303,6 +1333,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/best-email-apis'
     | '/best-linkedin-apis'
+    | '/beta'
     | '/capabilities'
     | '/connect'
     | '/entries.ndjson'
@@ -1377,6 +1408,7 @@ export interface FileRouteTypes {
     | '/guides/api-fallbacks'
     | '/guides/health-receipts'
     | '/guides/n8n-health-check'
+    | '/guides/replace-a-provider'
     | '/is-down/$slug'
     | '/mcp/$slug'
     | '/mcp/server-card'
@@ -1412,6 +1444,7 @@ export interface FileRouteTypes {
     | '/mcp/.well-known/oauth-protected-resource'
     | '/mcp/.well-known/owners.json'
     | '/mcp/v1/$action'
+    | '/registry/$slug/kit'
     | '/guides/connect'
     | '/mcp/v1'
     | '/api/public/health-card/$slug'
@@ -1427,6 +1460,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/best-email-apis'
     | '/best-linkedin-apis'
+    | '/beta'
     | '/capabilities'
     | '/connect'
     | '/entries.ndjson'
@@ -1501,6 +1535,7 @@ export interface FileRouteTypes {
     | '/guides/api-fallbacks'
     | '/guides/health-receipts'
     | '/guides/n8n-health-check'
+    | '/guides/replace-a-provider'
     | '/is-down/$slug'
     | '/mcp/$slug'
     | '/mcp/server-card'
@@ -1536,6 +1571,7 @@ export interface FileRouteTypes {
     | '/mcp/.well-known/oauth-protected-resource'
     | '/mcp/.well-known/owners.json'
     | '/mcp/v1/$action'
+    | '/registry/$slug_/kit'
     | '/guides/connect/'
     | '/mcp/v1/'
     | '/api/public/health-card/$slug'
@@ -1552,6 +1588,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BestEmailApisRoute: typeof BestEmailApisRoute
   BestLinkedinApisRoute: typeof BestLinkedinApisRoute
+  BetaRoute: typeof BetaRoute
   CapabilitiesRoute: typeof CapabilitiesRoute
   ConnectRoute: typeof ConnectRoute
   EntriesDotndjsonRoute: typeof EntriesDotndjsonRoute
@@ -1620,6 +1657,7 @@ export interface RootRouteChildren {
   GuidesApiFallbacksRoute: typeof GuidesApiFallbacksRoute
   GuidesHealthReceiptsRoute: typeof GuidesHealthReceiptsRoute
   GuidesN8nHealthCheckRoute: typeof GuidesN8nHealthCheckRoute
+  GuidesReplaceAProviderRoute: typeof GuidesReplaceAProviderRoute
   RegistrySlugRoute: typeof RegistrySlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   DemosIndexRoute: typeof DemosIndexRoute
@@ -1639,6 +1677,7 @@ export interface RootRouteChildren {
   ApiPublicSubmissionRoute: typeof ApiPublicSubmissionRoute
   ApiPublicWatchRoute: typeof ApiPublicWatchRoute
   GuidesConnectClientRoute: typeof GuidesConnectClientRoute
+  RegistrySlugKitRoute: typeof RegistrySlugKitRoute
   GuidesConnectIndexRoute: typeof GuidesConnectIndexRoute
   ApiPublicHealthCardSlugRoute: typeof ApiPublicHealthCardSlugRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -1687,6 +1726,13 @@ declare module '@tanstack/react-router' {
       path: '/best-linkedin-apis'
       fullPath: '/best-linkedin-apis'
       preLoaderRoute: typeof BestLinkedinApisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beta': {
+      id: '/beta'
+      path: '/beta'
+      fullPath: '/beta'
+      preLoaderRoute: typeof BetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/capabilities': {
@@ -2221,6 +2267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesN8nHealthCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/replace-a-provider': {
+      id: '/guides/replace-a-provider'
+      path: '/guides/replace-a-provider'
+      fullPath: '/guides/replace-a-provider'
+      preLoaderRoute: typeof GuidesReplaceAProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/is-down/$slug': {
       id: '/is-down/$slug'
       path: '/$slug'
@@ -2466,6 +2519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpV1ActionRouteImport
       parentRoute: typeof McpRoute
     }
+    '/registry/$slug_/kit': {
+      id: '/registry/$slug_/kit'
+      path: '/registry/$slug/kit'
+      fullPath: '/registry/$slug/kit'
+      preLoaderRoute: typeof RegistrySlugKitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/health-card/$slug': {
       id: '/api/public/health-card/$slug'
       path: '/api/public/health-card/$slug'
@@ -2630,6 +2690,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BestEmailApisRoute: BestEmailApisRoute,
   BestLinkedinApisRoute: BestLinkedinApisRoute,
+  BetaRoute: BetaRoute,
   CapabilitiesRoute: CapabilitiesRoute,
   ConnectRoute: ConnectRoute,
   EntriesDotndjsonRoute: EntriesDotndjsonRoute,
@@ -2731,6 +2792,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesApiFallbacksRoute: GuidesApiFallbacksRoute,
   GuidesHealthReceiptsRoute: GuidesHealthReceiptsRoute,
   GuidesN8nHealthCheckRoute: GuidesN8nHealthCheckRoute,
+  GuidesReplaceAProviderRoute: GuidesReplaceAProviderRoute,
   RegistrySlugRoute: RegistrySlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
   DemosIndexRoute: DemosIndexRoute,
@@ -2750,6 +2812,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSubmissionRoute: ApiPublicSubmissionRoute,
   ApiPublicWatchRoute: ApiPublicWatchRoute,
   GuidesConnectClientRoute: GuidesConnectClientRoute,
+  RegistrySlugKitRoute: RegistrySlugKitRoute,
   GuidesConnectIndexRoute: GuidesConnectIndexRoute,
   ApiPublicHealthCardSlugRoute: ApiPublicHealthCardSlugRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,

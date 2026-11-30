@@ -959,6 +959,39 @@ export type Database = {
           },
         ]
       }
+      user_feedback: {
+        Row: {
+          comment: string | null
+          contact: string | null
+          context: string | null
+          created_at: string
+          id: string
+          kind: string
+          outcome: string | null
+          source_hash: string | null
+        }
+        Insert: {
+          comment?: string | null
+          contact?: string | null
+          context?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          outcome?: string | null
+          source_hash?: string | null
+        }
+        Update: {
+          comment?: string | null
+          contact?: string | null
+          context?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          outcome?: string | null
+          source_hash?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

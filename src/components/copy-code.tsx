@@ -8,6 +8,7 @@ export function CopyCode({ code, language }: { code: string; language: string })
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
+      window.dispatchEvent(new CustomEvent("nexus:copied"));
       setTimeout(() => setCopied(false), 1800);
     } catch {
       /* user can select manually */

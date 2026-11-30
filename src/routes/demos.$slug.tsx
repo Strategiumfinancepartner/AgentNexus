@@ -108,6 +108,8 @@ function DemoPage() {
         <div className="mt-4 flex flex-wrap gap-3">
           <Button asChild><Link to="/free-key">Get a free key</Link></Button>
           <Button asChild variant="outline"><Link to="/connect">Connect your agent</Link></Button>
+          {demo.mode === "alternative" && <Button asChild variant="outline"><Link to="/guides/replace-a-provider">Step-by-step replacement guide</Link></Button>}
+          <Button asChild variant="ghost"><Link to="/beta">Join the beta</Link></Button>
         </div>
       </div>
     </main>
