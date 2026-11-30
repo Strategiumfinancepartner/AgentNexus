@@ -79,6 +79,7 @@ import { Route as Char91DotwellKnownChar93X402Char91DotChar93jsonRouteImport } f
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAudienceRouteImport } from './routes/_authenticated/audience'
 import { Route as AuthenticatedKeysRouteImport } from './routes/_authenticated/keys'
+import { Route as AuthenticatedOutreachRouteImport } from './routes/_authenticated/outreach'
 import { Route as AuthenticatedRegistryRouteImport } from './routes/_authenticated/registry'
 import { Route as AuthenticatedSignalsRouteImport } from './routes/_authenticated/signals'
 import { Route as AuthenticatedSubmitRouteImport } from './routes/_authenticated/submit'
@@ -528,6 +529,11 @@ const AuthenticatedKeysRoute = AuthenticatedKeysRouteImport.update({
   path: '/keys',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOutreachRoute = AuthenticatedOutreachRouteImport.update({
+  id: '/outreach',
+  path: '/outreach',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRegistryRoute = AuthenticatedRegistryRouteImport.update({
   id: '/registry',
   path: '/registry',
@@ -889,6 +895,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/audience': typeof AuthenticatedAudienceRoute
   '/keys': typeof AuthenticatedKeysRoute
+  '/outreach': typeof AuthenticatedOutreachRoute
   '/registry': typeof AuthenticatedRegistryRoute
   '/signals': typeof AuthenticatedSignalsRoute
   '/submit': typeof AuthenticatedSubmitRoute
@@ -1015,6 +1022,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/audience': typeof AuthenticatedAudienceRoute
   '/keys': typeof AuthenticatedKeysRoute
+  '/outreach': typeof AuthenticatedOutreachRoute
   '/registry': typeof AuthenticatedRegistryRoute
   '/signals': typeof AuthenticatedSignalsRoute
   '/submit': typeof AuthenticatedSubmitRoute
@@ -1143,6 +1151,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/audience': typeof AuthenticatedAudienceRoute
   '/_authenticated/keys': typeof AuthenticatedKeysRoute
+  '/_authenticated/outreach': typeof AuthenticatedOutreachRoute
   '/_authenticated/registry': typeof AuthenticatedRegistryRoute
   '/_authenticated/signals': typeof AuthenticatedSignalsRoute
   '/_authenticated/submit': typeof AuthenticatedSubmitRoute
@@ -1271,6 +1280,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/audience'
     | '/keys'
+    | '/outreach'
     | '/registry'
     | '/signals'
     | '/submit'
@@ -1397,6 +1407,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/audience'
     | '/keys'
+    | '/outreach'
     | '/registry'
     | '/signals'
     | '/submit'
@@ -1524,6 +1535,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/audience'
     | '/_authenticated/keys'
+    | '/_authenticated/outreach'
     | '/_authenticated/registry'
     | '/_authenticated/signals'
     | '/_authenticated/submit'
@@ -2176,6 +2188,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKeysRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/outreach': {
+      id: '/_authenticated/outreach'
+      path: '/outreach'
+      fullPath: '/outreach'
+      preLoaderRoute: typeof AuthenticatedOutreachRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/registry': {
       id: '/_authenticated/registry'
       path: '/registry'
@@ -2568,6 +2587,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAudienceRoute: typeof AuthenticatedAudienceRoute
   AuthenticatedKeysRoute: typeof AuthenticatedKeysRoute
+  AuthenticatedOutreachRoute: typeof AuthenticatedOutreachRoute
   AuthenticatedRegistryRoute: typeof AuthenticatedRegistryRoute
   AuthenticatedSignalsRoute: typeof AuthenticatedSignalsRoute
   AuthenticatedSubmitRoute: typeof AuthenticatedSubmitRoute
@@ -2578,6 +2598,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAudienceRoute: AuthenticatedAudienceRoute,
   AuthenticatedKeysRoute: AuthenticatedKeysRoute,
+  AuthenticatedOutreachRoute: AuthenticatedOutreachRoute,
   AuthenticatedRegistryRoute: AuthenticatedRegistryRoute,
   AuthenticatedSignalsRoute: AuthenticatedSignalsRoute,
   AuthenticatedSubmitRoute: AuthenticatedSubmitRoute,

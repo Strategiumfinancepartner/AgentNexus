@@ -88,6 +88,15 @@ export function AppShell({
             )}
             {isAdmin && (
               <Link
+                to="/outreach"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+                activeProps={{ className: "text-primary" }}
+              >
+                Outreach
+              </Link>
+            )}
+            {isAdmin && (
+              <Link
                 to="/audience"
                 className="text-muted-foreground transition-colors hover:text-foreground"
                 activeProps={{ className: "text-primary" }}

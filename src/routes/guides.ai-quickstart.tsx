@@ -43,7 +43,7 @@ function Quickstart() {
           <p className="mt-4 text-sm leading-7 text-muted-foreground">{section.text}</p>
           {section.code && <pre className="mt-5 whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-4 text-xs leading-6"><code>{section.code}</code></pre>}
         </section>)}</article>
-        <div className="flex flex-wrap gap-3 border-t border-border py-7"><Button asChild><Link to="/free-key">Free key</Link></Button><Button variant="outline" asChild><Link to="/guides/health-receipts">Signed evidence guide</Link></Button></div>
+        <div className="flex flex-wrap gap-3 border-t border-border py-7"><Button asChild><Link to="/free-key">Free key</Link></Button><Button variant="outline" asChild><Link to="/guides/health-receipts">Signed evidence guide</Link></Button><Button variant="outline" asChild><Link to="/beta">Join the beta</Link></Button></div>
       </main>
       <footer className="border-t border-border pt-6 text-xs text-muted-foreground">Agent Nexus / agentnexus.app</footer>
     </div>

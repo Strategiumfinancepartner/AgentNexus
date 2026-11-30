@@ -63,6 +63,7 @@ function Guide() {
           <h2 className="font-medium">Test it</h2>
           <p className="mt-2 text-sm text-muted-foreground">{g.verify}</p>
           <p className="mt-4 text-sm text-muted-foreground">Reads need no key. For 1,000 calls/day, get a <Link to="/free-key" className="text-primary">free key</Link>. Official docs: <a href={g.docs} className="text-primary" rel="noreferrer">{g.docs}</a></p>
+          <p className="mt-4 rounded-lg border border-border/70 bg-card/50 p-4 text-sm text-muted-foreground">Using Agent Nexus with {g.client}? <Link to="/beta" className="text-primary">Join the beta</Link> to tell us what your agent searched for, what worked and what was missing. No account needed.</p>
         </section>
       </main>
     </div>
