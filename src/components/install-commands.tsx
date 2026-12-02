@@ -23,7 +23,7 @@ export function InstallCommands({ from, refTag }: { from?: string; refTag: strin
       </div>
       <p className="mt-4 text-sm text-muted-foreground">
         Need more? A{" "}
-        <Link to="/free-key" search={{ ref: refTag, from }} className="text-primary underline underline-offset-4">
+        <Link to="/free-key" search={from ? { ref: refTag, from } : { ref: refTag }} className="text-primary underline underline-offset-4">
           free key gives 1,000 calls per day
         </Link>
         , optional and created in one step.
