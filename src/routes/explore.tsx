@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { getPublicCatalog, type PublicEntry } from "@/lib/public-registry.functions";
+import { InstallCommands } from "@/components/install-commands";
 import { KeyCallout } from "@/components/key-callout";
 
 export const Route = createFileRoute("/explore")({
@@ -146,6 +147,12 @@ function Explore() {
             </a>
             .
           </p>
+
+          <section className="mt-6 rounded-2xl border border-border/60 bg-card/40 p-5 sm:p-6">
+            <p className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">Use it from your agent</p>
+            <p className="mt-2 text-sm text-muted-foreground">Works with any MCP-capable agent. No account or key needed for the first 100 calls per day.</p>
+            <InstallCommands refTag="explore_install_key" />
+          </section>
 
           <KeyCallout />
 
