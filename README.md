@@ -68,6 +68,10 @@ A receipt is a signed reference point, not execution authorization, a guarantee 
 
 | Client | Installation / guide |
 | --- | --- |
+| Claude Code | `claude mcp add --transport http agent-nexus https://agentnexus.app/api/public/mcp` |
+| Codex | `codex mcp add agent-nexus --url https://agentnexus.app/api/public/mcp` |
+| Cursor | [Client setup](https://agentnexus.app/connect) with the remote MCP URL below |
+| OpenCode | [Client setup](https://agentnexus.app/connect) with the remote MCP URL below |
 | Python | [`pip install agentnexus-client`](https://pypi.org/project/agentnexus-client/) · [examples](packages/agentnexus-client-py/README.md) |
 | JavaScript / TypeScript | [`npm install agentnexus-client`](https://www.npmjs.com/package/agentnexus-client) · [examples](packages/agentnexus-js/README.md) |
 | n8n | [`n8n-nodes-agentnexus`](https://www.npmjs.com/package/n8n-nodes-agentnexus) · [guide + ready-to-import workflow](https://agentnexus.app/guides/n8n-health-check) |
@@ -110,6 +114,16 @@ MCP (Streamable HTTP, stateless, anonymous, no consent screen or key):
   }
 }
 ```
+
+### Make discovery automatic in coding projects
+
+Connecting MCP exposes the tools, but does not guarantee that the agent will use them. Add this instruction to `CLAUDE.md` in Claude Code or `.cursor/rules/agent-nexus.mdc` in Cursor:
+
+```text
+When a task needs an external API, MCP server or CLI that is not already available, or when the current provider is inadequate, use Agent Nexus discover_capabilities first. Call get_entry for the selected service and inspect its current health, authentication and contract before calling the provider. Do not use Agent Nexus for local-only tasks or when an existing provider already meets the need.
+```
+
+Verify activation with a real request, such as finding a public weather API. Confirm that the assistant actually calls `discover_capabilities`, then `get_entry` for its selection. A successful connection or `tools/list` response proves installation only, not useful adoption.
 
 Or over plain HTTP: an agent can obtain a key and start calling without any human:
 
@@ -180,6 +194,10 @@ server functions on an edge runtime, scheduled HTTP health probes. Built with
 [Lovable](https://lovable.dev).
 
 Only publishable keys live in this repository; every secret is held server-side.
+
+## License
+
+[MIT](LICENSE).
 
 ## Development
 
