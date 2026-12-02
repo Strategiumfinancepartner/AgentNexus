@@ -219,15 +219,30 @@ function EntryPage() {
               Use it from your agent
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Point any MCP-capable agent (Claude, Cursor, your own) at the no-auth endpoint — it can
-              then find {entry.name} and {entry.category === "api" ? "every other listed interface" : "the rest of the registry"} on
-              its own:
+              Works with any MCP-capable agent. No account or key needed for the first 100 calls per day; it
+              can then find {entry.name} and {entry.category === "api" ? "every other listed interface" : "the rest of the registry"} on its own.
             </p>
-            <div className="mt-4">
-              <CopyExample
-                command={`claude mcp add --transport http agent-nexus ${ORIGIN}/api/public/mcp`}
-              />
+            <div className="mt-4 space-y-3">
+              {([
+                ["Any MCP client (server URL)", `${ORIGIN}/api/public/mcp`],
+                ["Claude Code", `claude mcp add --transport http agent-nexus ${ORIGIN}/api/public/mcp`],
+                ["Codex", `codex mcp add agent-nexus --url ${ORIGIN}/api/public/mcp`],
+                ["Cursor / OpenCode / others (JSON config)", `{"mcpServers":{"agent-nexus":{"url":"${ORIGIN}/api/public/mcp"}}}`],
+                ["Plain HTTP (no MCP)", `curl "${ORIGIN}/api/public/discover?need=send%20email"`],
+              ] as const).map(([label, cmd]) => (
+                <div key={label}>
+                  <p className="mb-1 text-xs text-muted-foreground">{label}</p>
+                  <CopyExample command={cmd} />
+                </div>
+              ))}
             </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Need more? A{" "}
+              <Link to="/free-key" search={{ ref: "entry_install_key", from: entry.slug }} className="text-primary underline underline-offset-4">
+                free key gives 1,000 calls per day
+              </Link>
+              , optional and created in one step.
+            </p>
           </section>
 
           <p className="mt-10 text-sm text-muted-foreground">
