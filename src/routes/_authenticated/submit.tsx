@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import {
   type Category,
 } from "@/lib/registry.functions";
 import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/submit")({
   head: () => ({
@@ -43,6 +44,7 @@ function SubmitPage() {
   const fetchAccess = useServerFn(getMyAccess);
   const fetchMine = useServerFn(listMySubmissions);
   const create = useServerFn(submitEntry);
+  const [submitted, setSubmitted] = useState(false);
 
   const access = useQuery({ queryKey: ["access"], queryFn: () => fetchAccess() });
   const mine = useQuery({ queryKey: ["my-submissions"], queryFn: () => fetchMine() });
@@ -105,6 +107,7 @@ function SubmitPage() {
         },
       }),
     onSuccess: () => {
+      setSubmitted(true);
       toast.success("Submitted — an admin will review it shortly.");
       setForm({
         name: "",
@@ -140,6 +143,14 @@ function SubmitPage() {
           Submissions land in the moderation queue. Once approved, the endpoint joins the
           health-check rotation.
         </p>
+
+        {submitted && (
+          <section role="status" className="mt-8 border-y border-border py-6">
+            <h2 className="font-medium">Your listing is awaiting review</h2>
+            <p className="mt-3 text-sm text-muted-foreground">Try Agent Nexus while we review it: your free key includes 1,000 discovery calls per day, no card required. Choose your system and follow the connection steps.</p>
+            <Button asChild className="mt-4"><Link to="/keys" search={{ welcome: 1 }}>Get my key and connect</Link></Button>
+          </section>
+        )}
 
         <form
           onSubmit={(e) => {

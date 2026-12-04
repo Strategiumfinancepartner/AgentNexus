@@ -81,18 +81,22 @@ function AuthPage() {
     continuing.current = true;
     const destination = next ?? readAuthIntent(sessionStorage);
     clearAuthIntent();
-    if (destination) {
+    if (destination?.startsWith("/pricing?plan=")) {
       navigate({ href: destination, replace: true });
       return;
     }
     try {
       const { keys } = await fetchKeys();
       if (!keys.some((k) => !k.revoked_at)) {
-        navigate({ to: "/keys", search: { welcome: 1 }, replace: true });
+        navigate({ to: "/keys", search: { welcome: 1, ...(destination ? { next: destination } : {}) }, replace: true });
         return;
       }
     } catch {
       /* fall through to the registry */
+    }
+    if (destination) {
+      navigate({ href: destination, replace: true });
+      return;
     }
     navigate({ to: "/registry", replace: true });
   };

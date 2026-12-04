@@ -99,6 +99,13 @@
       "when": 1796358305680,
       "tag": "0013_restrict_has_role_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796360311982,
+      "tag": "0014_ensure_first_account_key",
+      "breakpoints": true
     }
   ]
 }

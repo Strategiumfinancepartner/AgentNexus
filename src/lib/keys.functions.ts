@@ -100,6 +100,24 @@ export const createApiKey = createServerFn({ method: "POST" })
     return { key, prefix };
   });
 
+export const ensureFirstApiKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ key: string | null }> => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const secret = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const key = `nx_${secret}`;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+    const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const { data, error } = await supabaseAdmin.rpc("ensure_first_account_key", {
+      p_user_id: context.userId, p_prefix: key.slice(0, 11), p_hash: hash,
+    });
+    if (error) throw new Error("Could not prepare your first key. Please retry.");
+    return { key: data === true ? key : null };
+  });
+
 export const revokeApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))

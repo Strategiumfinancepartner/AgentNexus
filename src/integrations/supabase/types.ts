@@ -1130,6 +1130,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      ensure_first_account_key: {
+        Args: { p_hash: string; p_prefix: string; p_user_id: string }
+        Returns: boolean
+      }
       get_reputation: {
         Args: { _user_id: string }
         Returns: {

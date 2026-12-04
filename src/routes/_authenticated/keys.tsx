@@ -1,18 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { listMyKeys, createApiKey, revokeApiKey } from "@/lib/keys.functions";
+import { listMyKeys, createApiKey, revokeApiKey, ensureFirstApiKey } from "@/lib/keys.functions";
+import { shouldCreateFirstKey } from "@/lib/key-onboarding";
+import { KeyInstallation } from "@/components/key-installation";
+import { safeAuthPath } from "@/lib/auth-intent";
 import { getMyAccess } from "@/lib/registry.functions";
 import { checkoutSyncState } from "@/lib/checkout-sync";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/keys")({
-  validateSearch: (s: Record<string, unknown>): { welcome?: 1; checkout?: "success" } => ({
+  validateSearch: (s: Record<string, unknown>): { welcome?: 1; checkout?: "success"; next?: string } => ({
     ...(s["welcome"] === 1 || s["welcome"] === "1" ? { welcome: 1 as const } : {}),
     ...(s["checkout"] === "success" ? { checkout: "success" as const } : {}),
+    ...(safeAuthPath(s["next"]) ? { next: safeAuthPath(s["next"]) as string } : {}),
   }),
   head: () => ({
     meta: [
@@ -37,11 +41,15 @@ export const Route = createFileRoute("/_authenticated/keys")({
 
 function KeysPage() {
   const queryClient = useQueryClient();
-  const { welcome, checkout } = Route.useSearch();
+  const { welcome, checkout, next } = Route.useSearch();
   const fetchKeys = useServerFn(listMyKeys);
   const fetchAccess = useServerFn(getMyAccess);
   const create = useServerFn(createApiKey);
   const revoke = useServerFn(revokeApiKey);
+  const ensureFirst = useServerFn(ensureFirstApiKey);
+  const autoAttempted = useRef(false);
+  const [autoError, setAutoError] = useState(false);
+  const [autoPending, setAutoPending] = useState(false);
   const [name, setName] = useState("");
   const [freshKey, setFreshKey] = useState<string | null>(null);
 
@@ -75,6 +83,16 @@ function KeysPage() {
   const [syncElapsed, setSyncElapsed] = useState(0);
   const syncState = checkoutSyncState(checkout === "success", quota?.tier, syncElapsed);
   const awaitingPayment = syncState !== "ready";
+
+  useEffect(() => {
+    if (!data || !shouldCreateFirstKey(data.keys.length, isLoading, awaitingPayment) || autoAttempted.current) return;
+    autoAttempted.current = true;
+    setAutoPending(true);
+    void ensureFirst().then((result) => {
+      if (result.key) setFreshKey(result.key);
+      void queryClient.invalidateQueries({ queryKey: ["api-keys"] });
+    }).catch(() => setAutoError(true)).finally(() => setAutoPending(false));
+  }, [data, isLoading, awaitingPayment, ensureFirst, queryClient]);
 
   useEffect(() => {
     if (syncState !== "pending") return;
@@ -140,20 +158,20 @@ function KeysPage() {
         {welcome && quota && !awaitingPayment && active.length === 0 && !freshKey && (
           <div className="mt-8 rounded-xl border border-primary/40 bg-primary/[0.05] p-5">
             <p className="font-mono text-[10px] uppercase tracking-widest text-primary">
-              Welcome — one last step
+              Welcome to Agent Nexus
             </p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Your account is ready. Create your first key now: it raises your agents to{" "}
-              {quota?.tier === "pro" ? "50,000" : "1,000"} calls a day and lets us alert you when a
-              tool you follow breaks.
+              Your account is ready. Your first key includes{" "}
+              {quota?.tier === "pro" ? "50,000" : "1,000"} calls a day.
+              {autoError ? " Automatic creation failed. Create it below to continue." : " Preparing your key…"}
             </p>
-            <button
+            <Button
               onClick={() => createMutation.mutate("default")}
-              disabled={createMutation.isPending}
-              className="mt-4 h-10 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              disabled={createMutation.isPending || !autoError}
+              className="mt-4"
             >
               {createMutation.isPending ? "Creating…" : "Create my first key"}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -174,7 +192,7 @@ function KeysPage() {
             />
             <button
               type="submit"
-              disabled={createMutation.isPending || awaitingPayment}
+              disabled={createMutation.isPending || awaitingPayment || autoPending || isLoading}
               className="font-mono text-[11px] uppercase tracking-widest text-primary transition-opacity hover:opacity-70 disabled:opacity-40"
             >
               {createMutation.isPending ? "Creating…" : "Create key →"}
@@ -234,20 +252,8 @@ function KeysPage() {
           )}
         </section>
 
-        <section className="mt-14 border-t border-border/60 pt-8">
-          <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-            Using the key
-          </h2>
-          <pre className="mt-4 overflow-x-auto rounded-xl border border-border bg-card/40 p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
-{`curl -H "x-api-key: nx_…" \\
-  "https://agentnexus.app/api/public/discover?need=send+a+transactional+email"`}
-          </pre>
-          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-            Every response carries your remaining quota in the{" "}
-            <code className="font-mono">X-RateLimit-Remaining</code> header. Over quota, the API
-            answers 429 with the exact limit and how to raise it.
-          </p>
-        </section>
+        <KeyInstallation apiKey={freshKey} />
+        {next && active.length > 0 && <Button asChild className="mt-6"><a href={next}>Continue to my original page</a></Button>}
       </main>
     </AppShell>
   );
