@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { isSafeWebhookUrl } from "@/lib/safe-url";
 import { consumeRateLimit, requestActor } from "@/lib/telemetry.server";
 import { resolveApiKey } from "@/lib/quota.server";
 import { FREE_WATCH_LIMIT, PRO_WATCH_LIMIT, watchState } from "@/lib/watch.server";
@@ -16,7 +17,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const bodySchema = z.object({
   slug: z.string().trim().min(1).max(80),
   email: z.string().trim().email().max(200).optional(),
-  webhook_url: z.string().trim().url().max(500).startsWith("https://").optional(),
+  webhook_url: z.string().trim().url().max(500).startsWith("https://").refine(isSafeWebhookUrl, "Webhook must be a public HTTPS address").optional(),
 });
 
 /** Follow a tool: get an email or webhook when it goes down, comes back,
@@ -114,7 +115,7 @@ export const Route = createFileRoute("/api/public/watch")({
         const state = await watchState({ up: entry.down_since ? false : entry.health_ok === null ? null : true, schema_ok: entry.schema_ok, tools: entry.discovered_tools, ...readDataQuality(entry.data_detail) });
         const { data: existing } = await admin
           .from("tool_watches")
-          .select("id, confirmed_at")
+          .select("id, confirmed_at, confirm_token")
           .eq("entry_id", entry.id)
           .eq("owner", owner)
           .maybeSingle();
@@ -145,6 +146,22 @@ export const Route = createFileRoute("/api/public/watch")({
         // without access to its inbox. Alerts only flow after confirmation.
         if (existing?.confirmed_at) {
           return json({ ok: true, following: entry.slug, alerts_to: notifyEmail, alerts_on: ["down", "back up", "schema drift", "tools/list change"], plan_limit: limit });
+        }
+        // A pending watch keeps its original token: another caller using the
+        // same address cannot replace it, only trigger a rate-limited resend.
+        if (existing && !existing.confirmed_at && existing.confirm_token) {
+          if (await consumeRateLimit(`watch-resend:${existing.id}`, "any", 1, 3600)) {
+            try {
+              const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+              await sendTemplateEmail("watch-confirmation", notifyEmail!, {
+                idempotencyKey: `watch-confirm:${existing.id}:${existing.confirm_token}:${new Date().toISOString().slice(0, 13)}`,
+                templateData: { entryName: entry.name, confirmUrl: `https://agentnexus.app/api/public/watch?confirm=${existing.confirm_token}` },
+              });
+            } catch (error) {
+              console.error("watch confirmation email failed", error);
+            }
+          }
+          return json({ ok: true, following: entry.slug, alerts_to: notifyEmail, confirmation_required: true });
         }
         const confirmToken = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
         const { data: saved, error } = await admin

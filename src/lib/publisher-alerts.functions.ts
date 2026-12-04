@@ -1,3 +1,4 @@
+import { isSafeWebhookUrl } from "./safe-url";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -51,7 +52,7 @@ export const saveAlertSettings = createServerFn({ method: "POST" })
     min_volume: z.number().int().min(0).max(1_000_000_000).nullable(),
     drop_percent: z.number().int().min(10).max(100).default(80),
     email: z.string().trim().email().max(255).nullable(),
-    webhook_url: z.string().trim().url().max(500).startsWith("https://").nullable(),
+    webhook_url: z.string().trim().url().max(500).startsWith("https://").refine(isSafeWebhookUrl, "Webhook must be a public HTTPS address").nullable(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const a = await authorize(context, data.slug);

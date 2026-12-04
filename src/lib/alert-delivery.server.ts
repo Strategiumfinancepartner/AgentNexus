@@ -27,6 +27,8 @@ export async function signBody(secret: string, body: string): Promise<string> {
 /** One send attempt. Throws on failure. */
 export async function sendOnce(d: Pick<Delivery, "channel" | "target" | "secret" | "payload">): Promise<void> {
   if (d.channel === "webhook") {
+    const { isSafeWebhookUrl } = await import("./safe-url");
+    if (!isSafeWebhookUrl(d.target)) throw new Error("webhook target not allowed");
     const body = JSON.stringify(d.payload);
     const headers: Record<string, string> = { "content-type": "application/json", "user-agent": "AgentNexus-Watch/1.1" };
     if (d.secret) headers["x-agentnexus-signature"] = `sha256=${await signBody(d.secret, body)}`;

@@ -57,14 +57,9 @@ async function serve({ params, request }: { params: { slug: string }; request: R
 
   // Additive (non-breaking) diffs are a Publisher feature: shown only while the
   // entry owner holds a live Publisher subscription.
-  let publisherMonitored = false;
-  if (e.submitted_by) {
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { publisherUserIds } = await import("@/lib/publisher-entitlements.server");
-      publisherMonitored = (await publisherUserIds(supabaseAdmin as any)).has(e.submitted_by);
-    } catch { publisherMonitored = false; }
-  }
+  // Additive schema changes describe the public tool list itself, so they are
+  // shown for every entry: tying them to the owner's plan leaked billing status.
+  const publisherMonitored = true;
   const additive = (e.tool_schema_state?.additive ?? {})[e.mcp_protocol_version ?? "unknown"] ?? null;
 
   const { data: failures } = await client

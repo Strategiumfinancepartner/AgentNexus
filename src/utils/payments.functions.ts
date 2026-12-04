@@ -2,7 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const resolvePaddlePrice = createServerFn({ method: "GET" })
-  .inputValidator((data: { priceId: string; environment: "sandbox" | "live" }) => data)
+  .inputValidator((data: { priceId: string; environment: "sandbox" | "live" }) => {
+    if (!["agent_pro_monthly", "publisher_monthly"].includes(data?.priceId)) throw new Error("Unknown price");
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Unknown environment");
+    return { priceId: data.priceId, environment: data.environment };
+  })
   .handler(async ({ data }) => {
     const { gatewayFetch } = await import("@/lib/paddle.server");
     const response = await gatewayFetch(

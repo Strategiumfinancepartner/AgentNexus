@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/public/submission")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await (supabaseAdmin as any)
           .from("entries")
-          .select("slug, name, category, status, review_note, created_at, reviewed_at")
+          .select("slug, name, category, status, review_note, created_at, reviewed_at, submitted_by, submitted_by_actor")
           .eq("slug", slug)
           .maybeSingle();
 
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/api/public/submission")({
           if (candidates.length) {
             const { data: alt } = await (supabaseAdmin as any)
               .from("entries")
-              .select("slug, name, category, status, review_note, created_at, reviewed_at")
+              .select("slug, name, category, status, review_note, created_at, reviewed_at, submitted_by, submitted_by_actor")
               .in("slug", candidates)
               .limit(1);
             entry = alt?.[0] ?? null;
@@ -73,6 +73,26 @@ export const Route = createFileRoute("/api/public/submission")({
           );
         }
 
+        // Unpublished decisions are visible only to the key that submitted
+        // (same account, or same agent-key label); everyone else sees not_found.
+        if (entry.status !== "approved") {
+          const { resolveApiKey } = await import("@/lib/quota.server");
+          const key = await resolveApiKey(request);
+          const owns = !!key && (
+            (key.userId && key.userId === entry.submitted_by) ||
+            (entry.submitted_by_actor && entry.submitted_by_actor === (key.label ?? `agent key ${key.keyId.slice(0, 8)}`))
+          );
+          if (!owns) {
+            return new Response(
+              JSON.stringify({
+                slug,
+                status: "not_found",
+                explanation: "No public listing with this slug. If you submitted it, pass the same API key (x-api-key) to see its review status.",
+              }),
+              { status: 200, headers },
+            );
+          }
+        }
         const status = entry.status as "pending" | "approved" | "rejected";
         const isPublic = status === "approved";
         const explain = isPublic

@@ -62,6 +62,15 @@ export const Route = createFileRoute("/api/public/report")({
           );
         }
 
+        // One report per caller per listing per hour, so a single caller
+        // cannot flood one listing's reliability signal.
+        const actor = requestActor(request);
+        if (!(await consumeRateLimit(`report:${parsed.data.slug.toLowerCase()}`, actor, 1, 3600))) {
+          return new Response(
+            JSON.stringify({ error: "Already reported this listing in the last hour." }),
+            { status: 429, headers: { ...cors, "Retry-After": "3600" } },
+          );
+        }
         const { quotaActor, REPORT_BONUS_CALLS, REPORT_BONUS_MAX } = await import(
           "@/lib/quota.server"
         );
@@ -72,7 +81,9 @@ export const Route = createFileRoute("/api/public/report")({
           error: parsed.data.error ?? null,
           latencyMs: parsed.data.latency_ms ?? null,
           source: "api",
-          creditActor: await quotaActor(request),
+          // Bonus calls go only to API keys: anonymous reports are recorded
+          // but earn nothing, so fake reports cannot inflate quotas.
+          creditActor: await (async () => { const a = await quotaActor(request); return a.startsWith("ip:") ? null : a; })(),
         });
         if (!result.ok) {
           return new Response(JSON.stringify({ error: result.error }), {
