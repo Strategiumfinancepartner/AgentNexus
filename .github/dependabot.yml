@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+  - package-ecosystem: npm
+    directories:
+      - /packages/agentnexus-js
+      - /packages/agentnexus-mcp
+      - /packages/n8n-nodes-agentnexus
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+  - package-ecosystem: pip
+    directories:
+      - /packages/agentnexus-client-py
+      - /packages/crewai-agent-nexus
+      - /packages/langchain-agent-nexus
+      - /packages/llama-index-tools-agent-nexus
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
