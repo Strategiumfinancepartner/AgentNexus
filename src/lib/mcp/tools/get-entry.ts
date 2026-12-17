@@ -15,7 +15,17 @@ export default defineTool({
   },
   outputSchema: { entry: z.any() },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ slug }) => {
+  handler: async ({ slug }, ctx) => {
+    // The anonymous/key transport already gates every tools/call. OAuth tools
+    // bypass that dispatcher, so charge only that verified context here.
+    if (ctx.isAuthenticated()) {
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const { enforceQuota } = await import("@/lib/quota.server");
+      const quota = await enforceQuota(getRequest());
+      if (!quota.allowed) {
+        throw new ToolError(`Daily quota exceeded (${quota.limit}/day). Create a free key at https://agentnexus.app/free-key and send x-api-key for 1,000 calls/day, or see https://agentnexus.app/pricing.`);
+      }
+    }
     const supabase = supabaseAnon();
     let { data, error } = await supabase
       .from("entries")

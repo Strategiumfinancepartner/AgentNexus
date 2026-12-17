@@ -172,6 +172,7 @@ const serveSpec = async ({ request }: { request: Request }) => {
               get: {
                 operationId: "getEntry",
                 summary: "Full machine contract for one interface",
+                description: "Each delivered full entry consumes one call from the shared daily quota: 100 per IP without a key, 1,000 with a free key, 50,000 on Agent Pro. Send x-api-key to use your key allowance. HEAD probes and normal website pages do not consume this entry-read quota.",
                 parameters: [
                   { name: "slug", in: "path", required: true, schema: { type: "string" } },
                 ],
@@ -181,6 +182,7 @@ const serveSpec = async ({ request }: { request: Request }) => {
                     content: { "application/json": { schema: entry } },
                   },
                   "404": { description: "Unknown slug" },
+                  "429": { description: "Daily quota exceeded. Create a free key or upgrade to Agent Pro." },
                 },
               },
             },

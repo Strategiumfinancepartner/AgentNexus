@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { PUBLIC_COLUMNS, supabaseAnon } from "@/lib/mcp/supabase";
+import { enforceQuota, quotaExceeded } from "@/lib/quota.server";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Headers": "content-type, x-api-key, authorization",
+  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Remaining, X-Nexus-Tier, X-Nexus-Quota-Warning, X-Nexus-Free-Key",
   "Content-Type": "application/json",
-  "Cache-Control": "public, max-age=60",
+  "Cache-Control": "no-store",
 };
 
 const slugSchema = z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/i);
@@ -154,6 +156,10 @@ const serveEntry = async ({
             { status: 404, headers: cors },
           );
         }
+        // HEAD probes do not retrieve a contract. Every delivered GET/POST
+        // contract consumes exactly one call, using the same pool as discovery.
+        const quota = request.method === "HEAD" ? null : await enforceQuota(request);
+        if (quota && !quota.allowed) return quotaExceeded(quota, origin, cors);
         return new Response(
           JSON.stringify({
             entry: data,
@@ -162,7 +168,7 @@ const serveEntry = async ({
               how: `POST ${origin}/api/public/watch with {"slug":"${slug}"} and your x-api-key (the key's email gets the alerts), or add "email" / "webhook_url". Email follows must be confirmed from the inbox before alerts start.`,
             },
           }),
-          { headers: cors },
+          { headers: { ...cors, ...quota?.headers } },
         );
 };
 
