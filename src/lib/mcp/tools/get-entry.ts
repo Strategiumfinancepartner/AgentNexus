@@ -16,12 +16,14 @@ export default defineTool({
   outputSchema: { entry: z.any() },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ slug }, ctx) => {
+    let quotaWarning: string | null = null;
     // The anonymous/key transport already gates every tools/call. OAuth tools
     // bypass that dispatcher, so charge only that verified context here.
     if (ctx.isAuthenticated()) {
       const { getRequest } = await import("@tanstack/react-start/server");
       const { enforceQuota } = await import("@/lib/quota.server");
       const quota = await enforceQuota(getRequest());
+      quotaWarning = quota.warning;
       if (!quota.allowed) {
         throw new ToolError(`Daily quota exceeded (${quota.limit}/day). Create a free key at https://agentnexus.app/free-key and send x-api-key for 1,000 calls/day, or see https://agentnexus.app/pricing.`);
       }
@@ -57,7 +59,10 @@ export default defineTool({
       how: `POST https://agentnexus.app/api/public/watch with {"slug":"${canonicalSlug}"} and your x-api-key (the key's email gets the alerts), or add "email" / "webhook_url".`,
     };
     return withKeyInvitation({
-      content: [{ type: "text", text: JSON.stringify({ entry: data, watch }, null, 2) }],
+      content: [
+        { type: "text", text: JSON.stringify({ entry: data, watch }, null, 2) },
+        ...(quotaWarning ? [{ type: "text" as const, text: quotaWarning }] : []),
+      ],
       structuredContent: { entry: data, watch },
     });
   },

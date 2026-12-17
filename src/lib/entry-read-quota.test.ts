@@ -82,6 +82,19 @@ describe("Detailed machine entry quota", () => {
     await expect(getEntry.handler({ slug: "example-api" }, { isAuthenticated: () => true } as never)).rejects.toThrow("Daily quota exceeded");
     expect(mocks.read).not.toHaveBeenCalled();
   });
+  it("preserves the approaching-quota warning on OAuth entry reads", async () => {
+    const warning = "Quota notice: 900 of 1000 calls used today. See https://agentnexus.app/pricing.";
+    mocks.quota.mockResolvedValue({ ...decision, used: 900, warning });
+    const result = await getEntry.handler({ slug: "example-api" }, { isAuthenticated: () => true } as never);
+    expect(result.content).toContainEqual({ type: "text", text: warning });
+    expect(mocks.quota).toHaveBeenCalledTimes(1);
+  });
+  it("preserves the approaching-quota warning in HTTP entry headers", async () => {
+    const warning = "Quota notice: 900 of 1000 calls used today.";
+    mocks.quota.mockResolvedValue({ ...decision, used: 900, warning, headers: { ...decision.headers, "X-Nexus-Quota-Warning": warning } });
+    const response = await handlers["GET"]!({ params: { slug: "example-api" }, request });
+    expect(response.headers.get("X-Nexus-Quota-Warning")).toBe(warning);
+  });
   it.each(["/mcp", "/api/public/mcp"])("charges keyed get_entry once on %s, not twice", async (path) => {
     const incoming = new Request(`https://agentnexus.app${path}`, { method: "POST", headers: { "x-api-key": "test-key" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_entry", arguments: { slug: "example-api" } } }) });
     const response = await handleAnonymousMcpPost(incoming);
