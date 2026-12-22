@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { KeyCallout } from "@/components/key-callout";
+import { HomeTry } from "@/components/home-try";
 import { useState } from "react";
 import { registry, type Entry } from "@/lib/registry";
 import { handleAnonymousMcpPost } from "@/lib/mcp/anonymous.server";
@@ -16,13 +16,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A registry of the APIs, MCP servers and CLIs that AI agents call. The next billion internet users are agents — this is the layer they run on.",
+          "Independent discovery and trust infrastructure for AI agents. Find APIs, MCP servers and CLIs live, and generate a free key with 1,000 calls per day.",
       },
       { property: "og:title", content: "Agent Nexus (agentnexus.app) — Infrastructure for AI agents" },
       {
         property: "og:description",
         content:
-          "A registry of the APIs, MCP servers and CLIs that AI agents call. Machine-readable by design.",
+          "Discover services live, inspect their health evidence and connect your agent. 100 calls/day without a key, 1,000 with a free key.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -161,25 +161,14 @@ function Index() {
               >
                 Browse the registry
               </Link>
-              <Link
-                to="/free-key"
+              <a
+                href="#home-free-key"
                 className="inline-flex h-10 items-center rounded-full border border-primary/60 px-5 text-sm font-medium text-primary transition-colors hover:bg-accent"
               >
                 Free key: 1,000 calls/day
-              </Link>
+              </a>
             </div>
-            <div className="mt-8 overflow-x-auto rounded-xl border border-border/60 bg-card/40 p-4 backdrop-blur-sm">
-              <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-muted-foreground">
-                No account needed
-              </p>
-              <pre className="mt-2 font-mono text-xs leading-relaxed text-foreground/90">
-                <code>{'curl "/api/public/discover?need=send+a+transactional+email"'}</code>
-              </pre>
-            </div>
-          </section>
-
-          <section className="border-t border-border/60 py-10">
-            <KeyCallout />
+            <HomeTry />
           </section>
 
 
@@ -212,13 +201,13 @@ function Index() {
                   key={e.slug}
                   className="group rounded-xl border border-transparent px-4 py-5 transition-colors hover:border-border hover:bg-card/60"
                 >
-                  <div className="flex items-baseline gap-4">
+                  <Link to="/registry/$slug" params={{ slug: e.slug }} className="flex items-baseline gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-primary">
                     <span className="w-9 shrink-0 font-mono text-[10px] uppercase tracking-widest text-primary/80">
                       {e.category}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-4">
-                        <p className="text-sm font-medium">{e.name}</p>
+                        <p className="text-sm font-medium">{e.name} <span className="text-primary" aria-hidden="true">↗</span></p>
                         <span className="font-mono text-[10px] text-muted-foreground/70">
                           {e.tags[0]}
                         </span>
@@ -230,7 +219,7 @@ function Index() {
                         {e.endpoint}
                       </p>
                     </div>
-                  </div>
+                  </Link>
                 </li>
               ))}
             </ul>
