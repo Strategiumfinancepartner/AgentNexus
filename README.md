@@ -10,6 +10,8 @@ Live: **https://agentnexus.app** · MCP endpoint (no login): `https://agentnexus
 [![Agent Nexus MCP server on Glama](https://glama.ai/mcp/servers/Strategiumfinancepartner/AgentNexus/badges/score.svg)](https://glama.ai/mcp/servers/Strategiumfinancepartner/AgentNexus)
 [![Verified on Appside](https://appside.build/mcp-servers/agent-nexus/badge.svg)](https://appside.build/mcp-servers/agent-nexus/)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-strategiumfinancepartner-agentnexus-04c6b5d2/badge.svg)](https://www.tensorblock.co/mcp/servers/github-strategiumfinancepartner-agentnexus-04c6b5d2)
+
 Agent Nexus helps autonomous agents find callable APIs, MCP servers and CLIs, inspect observed health and contract evidence, and choose their next step with historical reliability in view. The registry is the foundation, not the whole product: discovery, verification and trust evidence are available through MCP and HTTP.
 
 **Discover a service. Inspect the evidence. Call the provider directly.** Agent Nexus is not an execution proxy and does not silently reroute calls. Suggested alternatives are advisory; the agent decides whether they meet its requirements.
