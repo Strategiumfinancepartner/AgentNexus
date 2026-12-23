@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getMyAccess } from "@/lib/registry.functions";
 import { getAudience, getSegments } from "@/lib/audience.functions";
 import { INSTALLATION_DEFINITIONS } from "@/lib/installations";
+import { latestOf } from "@/lib/segments";
 import { AppShell } from "@/components/app-shell";
 import { ctaKeyFunnel } from "@/lib/entry-cta";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -326,7 +327,7 @@ function AudiencePage() {
                       <td className="px-3 py-2 text-muted-foreground">{when(k.createdAt)}</td>
                       <td className="px-3 py-2">{k.calls}</td>
                       <td className="px-3 py-2 text-muted-foreground">
-                        {when(k.lastCallAt ?? k.lastUsedAt)}
+                        {when(latestOf(k.lastCallAt, k.lastUsedAt))}
                       </td>
                       <td className="px-3 py-2 text-muted-foreground">
                         {k.revoked ? "revoked" : k.calls > 0 || k.lastUsedAt ? "active" : "unused"}

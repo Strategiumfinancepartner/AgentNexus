@@ -72,3 +72,11 @@ export function mcpActionOf(path: string | null | undefined): McpAction {
   }
   return "technical";
 }
+
+/** Most recent of two ISO timestamps: the journal and the key's own last-use
+ * stamp can disagree, and the newer one is the truth. */
+export function latestOf(a: string | null | undefined, b: string | null | undefined): string | null {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+}

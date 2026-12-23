@@ -15,6 +15,9 @@ export type SurfaceMatch = { surface: string };
 
 const EXACT: Record<string, string> = {
   "/mcp": "mcp",
+  // Public mirror of /mcp: keyed agents call it and spend credits there, so it
+  // must reach the journal with the same surface and "#op" suffix as /mcp.
+  "/api/public/mcp": "mcp",
   "/llms.txt": "llms.txt",
   "/agents.txt": "agents.txt",
   "/openapi.json": "openapi.json",
