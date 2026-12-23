@@ -32,3 +32,12 @@ export function installationOptions(key: string) {
     { id: "other", name: "Other languages / frameworks / API tools", instruction: "Any system that can send HTTPS requests can call this API: Java, C#, Go, PHP, Ruby, Postman, LangChain, CrewAI, LlamaIndex and others. Configure the header privately. Use the OpenAPI document to import the full contract.", code: `GET ${DISCOVER}\nx-api-key: ${key}\n\nOpenAPI: https://agentnexus.app/openapi.json` },
   ];
 }
+
+/** Plain-language outcome of the first discovery test, shown instead of raw JSON. */
+export function discoverySummary(body: unknown, withKey: boolean): string {
+  const matches = typeof body === "object" && body !== null ? (body as { matches?: unknown }).matches : undefined;
+  const count = Array.isArray(matches) ? matches.length : 0;
+  const head = withKey ? "Your key works" : "Discovery works";
+  const found = count === 0 ? "no service found for this example" : `${count} service${count === 1 ? "" : "s"} found`;
+  return `${head}: ${found}, 1 call used.`;
+}

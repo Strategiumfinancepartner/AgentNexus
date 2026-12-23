@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CopyExample } from "@/components/copy-example";
+import { KeyInstallation } from "@/components/key-installation";
 import type { DiscoveryMatch } from "@/lib/registry-core";
 
 type SearchResult = { matches: DiscoveryMatch[]; coverage: string };
@@ -38,9 +39,10 @@ export function HomeTry() {
   });
 
   return (
-    <div className="mt-8 space-y-4">
+    <div className="mt-6 space-y-4 sm:mt-8">
       <section aria-label="Try live discovery" className="rounded-2xl border border-border bg-card/40 p-5 sm:p-6">
-        <h2 className="text-base font-medium">Find a service for your agent</h2>
+        <p className="font-mono text-[10px] tracking-widest text-primary uppercase">Step 1 · Search</p>
+        <h2 className="mt-2 text-base font-medium">Find a service for your agent</h2>
         <p className="mt-2 text-sm text-muted-foreground">Describe a task. Get live matches from Agent Nexus, without leaving this page.</p>
         <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={(event) => {
           event.preventDefault();
@@ -75,12 +77,14 @@ export function HomeTry() {
                 </Link>
               </li>)}
             </ul>
+            {discovery.data.matches.length > 0 && <a href="#home-free-key" className="mt-4 inline-block text-sm text-primary underline underline-offset-4">Next: get your free key for 1,000 calls/day →</a>}
           </div>}
         </div>
       </section>
 
       <section id="home-free-key" aria-label="Get your free key here" className="scroll-mt-28 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
-        <h2 className="text-base font-medium">Your free key. 1,000 calls/day.</h2>
+        <p className="font-mono text-[10px] tracking-widest text-primary uppercase">Step 2 · Get your key</p>
+        <h2 className="mt-2 text-base font-medium">Your free key. 1,000 calls/day.</h2>
         {!mint.data ? <>
           <p className="mt-2 text-sm text-muted-foreground">Generate it here in one click. No account, no card. Works with HTTP, MCP and your own agents or scripts.</p>
           <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); if (!mint.isPending) mint.mutate(); }}>
@@ -91,17 +95,26 @@ export function HomeTry() {
             </label>
             <p className="text-xs text-muted-foreground">Leave it blank to get a key. Email alerts require confirmation and following a service.</p>
             <button type="submit" disabled={mint.isPending} className="rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60">
-              {mint.isPending ? "Issuing…" : "Generate my free key"}
+              {mint.isPending ? "Issuing…" : "Test without an account"}
             </button>
           </form>
+          <div className="mt-5 border-t border-primary/20 pt-4 text-sm text-muted-foreground">
+            <p>A key made without an account stays at 1,000 calls/day, even if you subscribe later. Planning to grow? Create it on an account: it moves to 50,000 calls/day automatically with Agent Pro, nothing to recreate.</p>
+            <Link to="/auth" search={{ next: "/keys?welcome=1" }} className="mt-3 inline-flex h-10 items-center rounded-xl border border-primary/60 px-4 text-sm font-medium text-primary transition-colors hover:bg-accent">Create a key on my account</Link>
+          </div>
         </> : <div aria-live="polite" className="mt-3">
           <p className="mb-4 text-sm text-muted-foreground">Your key is ready. Copy and store it now: it is shown only here and cannot be recovered after leaving this page.</p>
           <CopyExample command={mint.data} />
           <p className="mt-3 text-xs text-muted-foreground">Send it as the <code>x-api-key</code> header on your requests. Keep it private.</p>
-          <Link to="/connect" className="mt-4 inline-block text-sm text-primary underline underline-offset-4">Connect your agent →</Link>
+          <div className="mt-6 border-t border-primary/20 pt-5">
+            <p className="mb-2 font-mono text-[10px] tracking-widest text-primary uppercase">Step 3 · Connect your agent</p>
+            <KeyInstallation apiKey={mint.data} heading="Connect and test in one minute" embedded numbered={false} />
+          </div>
         </div>}
         {mint.isError && <p role="alert" className="mt-3 text-sm text-destructive">{mint.error instanceof Error ? mint.error.message : "Network error. Please try again."}</p>}
       </section>
+      {!mint.data && <p className="px-1 text-sm text-muted-foreground"><span className="font-mono text-[10px] tracking-widest text-primary uppercase">Step 3 · </span>
+        <Link to="/connect" className="underline underline-offset-4 hover:text-foreground">Connect your agent</Link>: choose your tool, copy its configuration, run a first search.</p>}
     </div>
   );
 }

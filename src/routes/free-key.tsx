@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CopyExample } from "@/components/copy-example";
 import { keyPurpose } from "@/lib/entry-cta";
+import { KeyInstallation } from "@/components/key-installation";
 
 /**
  * Public, account-free key minting. The pricing page promises "1,000 calls a
@@ -117,6 +118,13 @@ function FreeKeyPage() {
               {busy ? "Issuing…" : "Generate my free key"}
             </button>
           </div>
+          <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            Planning to subscribe later?{" "}
+            <Link to="/auth" search={{ next: "/keys?welcome=1" }} className="underline underline-offset-4 hover:text-foreground">
+              Create the key on an account instead
+            </Link>
+            : it moves to 50,000 calls a day automatically with Agent Pro.
+          </p>
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
         </div>
       )}
@@ -134,6 +142,9 @@ function FreeKeyPage() {
             1,000 calls/day · header <code>x-api-key</code> · 1 submission per key and per source address per 24h
             (human-reviewed)
           </p>
+          <div className="mt-6 border-t border-primary/20 pt-5">
+            <KeyInstallation apiKey={key} heading="Next: connect and test in one minute" embedded />
+          </div>
         </section>
       )}
 

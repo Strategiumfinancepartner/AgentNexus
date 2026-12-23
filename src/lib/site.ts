@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** Used for SSR/prerender only; the browser swaps in the real origin on mount. */
-export const FALLBACK_ORIGIN = "https://agent-nexus.lovable.app";
+export const FALLBACK_ORIGIN = "https://agentnexus.app";
 
 /** Current site origin, hydration-safe. */
 export function useOrigin() {

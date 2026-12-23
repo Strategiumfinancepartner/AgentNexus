@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { KeyCallout } from "@/components/key-callout";
+import { KeyInstallation } from "@/components/key-installation";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import {
   AGENT_EXAMPLE,
@@ -76,8 +78,23 @@ function CodeBlock({ snippet, origin }: { snippet: Snippet; origin: string }) {
   );
 }
 
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group border-t border-border/60 py-5">
+      <summary className="flex cursor-pointer items-center justify-between gap-4 font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground transition-colors hover:text-foreground">
+        <span>{title}</span>
+        <span aria-hidden className="text-primary group-open:hidden">+</span>
+        <span aria-hidden className="hidden text-primary group-open:inline">−</span>
+      </summary>
+      <div className="pt-4 pb-4">{children}</div>
+    </details>
+  );
+}
+
 function Connect() {
   const origin = useOrigin();
+  const [pastedKey, setPastedKey] = useState("");
+  const cleanKey = pastedKey.trim().replace(/[^\w.\-]/g, "").slice(0, 200);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
@@ -106,31 +123,49 @@ function Connect() {
         </header>
 
         <main>
-          <section className="pt-12 pb-10 sm:pt-20 sm:pb-12">
+          <section className="pt-10 pb-8 sm:pt-16 sm:pb-10">
             <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-primary">
               Connect
             </p>
-            <h1 className="mt-6 text-4xl leading-[1.1] font-medium tracking-tight text-balance">
-              Give your agent a map of the callable web.
+            <h1 className="mt-5 text-3xl leading-[1.1] font-medium tracking-tight text-balance sm:text-4xl">
+              Connect your agent in three steps.
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-              One line to install as an MCP server, or a single HTTP call with no
-              account at all. Reading the registry never requires auth — signing
-              in is only needed to submit, vote and report as an identity.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+              Choose your tool, copy its configuration, run a first search. Searching
+              needs no account: 100 calls/day without a key, 1,000 with a free key.
             </p>
           </section>
 
-          <section className="border-t border-border/60 py-10">
-            <KeyCallout />
-            <p className="mt-5 text-sm leading-7 text-muted-foreground"><Link to="/guides/ai-quickstart" className="underline">Short tutorial for AI assistants and model-based applications</Link>: connect, discover, inspect evidence and complete a safe first task.</p>
-            <p className="mt-5 text-sm leading-7 text-muted-foreground">Optional signed health receipts distinguish cached evidence, fresh observations, replay and verification errors. Evidence only, not execution authority. <Link to="/guides/health-receipts" className="underline">Receipt contract and verification</Link></p>
+          <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+            <label className="block" htmlFor="connect-key">
+              <span className="text-sm font-medium">Already have a key? Paste it to fill in your configuration.</span>
+            </label>
+            <input
+              id="connect-key"
+              type="password"
+              autoComplete="off"
+              value={pastedKey}
+              onChange={(event) => setPastedKey(event.target.value)}
+              placeholder="Your Agent Nexus key"
+              className="mt-2 w-full max-w-lg rounded-xl border border-border bg-background px-3 py-3 text-sm focus:outline-2 focus:outline-primary"
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              It stays in this page and is only used for the test below. No key yet?{" "}
+              <Link to="/free-key" className="text-primary underline underline-offset-4">Get a free key</Link>, no account, no card.
+            </p>
+            <div className="mt-6 border-t border-primary/20 pt-5">
+              <KeyInstallation apiKey={cleanKey || null} heading="Your configuration" embedded allowAnonymousTest />
+            </div>
           </section>
 
+          <p className="mt-8 mb-3 text-sm leading-relaxed text-muted-foreground">
+            A free key also lets an agent submit one service a day, reviewed by a human.
+            An account is only needed to vote, track your submissions and subscribe.
+          </p>
 
-          <section className="border-t border-border/60 py-12">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-              30-second quickstart — no account
-            </h2>
+          <h2 className="mt-10 mb-4 text-lg font-medium tracking-tight">Going further</h2>
+
+          <Fold title="Without a key, over HTTP">
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Ask the registry what can solve a need. It answers with the
               endpoint, the auth contract and a live reliability score.
@@ -140,12 +175,9 @@ function Connect() {
                 <CodeBlock key={s.id} snippet={s} origin={origin} />
               ))}
             </div>
-          </section>
+          </Fold>
 
-          <section className="border-t border-border/60 py-12">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-              Install as an MCP server
-            </h2>
+          <Fold title="MCP with account sign-in, no key">
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Streamable HTTP at{" "}
               <code className="font-mono text-primary/80">{origin}/mcp</code>. Read
@@ -157,12 +189,13 @@ function Connect() {
                 <CodeBlock key={s.id} snippet={s} origin={origin} />
               ))}
             </div>
-          </section>
+          </Fold>
 
-          <section className="border-t border-border/60 py-12">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-              Tools exposed over MCP
-            </h2>
+          <Fold title="Get a key from an agent, in one call">
+            <KeyCallout compact />
+          </Fold>
+
+          <Fold title="Tools exposed over MCP">
             <ul className="mt-6 space-y-2.5 text-sm">
               {[
                 ["discover_capabilities", "need → callable interfaces, with the full call contract", "read"],
@@ -189,12 +222,9 @@ function Connect() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Fold>
 
-          <section className="border-t border-border/60 py-12">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-              A full agent loop
-            </h2>
+          <Fold title="A full agent loop">
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Discover an interface, read its contract, call it, then feed the
               outcome back so the next agent gets a better answer.
@@ -208,12 +238,9 @@ function Connect() {
             <Link to="/guides/connect" className="mt-3 block text-sm text-primary hover:underline">
               Step-by-step guides: Muse Spark, Codex, VS Code, Gemini CLI… →
             </Link>
-          </section>
+          </Fold>
 
-          <section className="border-t border-border/60 py-12">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-              Framework packages
-            </h2>
+          <Fold title="Framework packages">
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Native tools for the three most common agent frameworks. Each one
               exposes discovery, entry lookup and invocation feedback. No key
@@ -233,14 +260,14 @@ function Connect() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Fold>
 
+          <Fold title="Signed health receipts and tutorials">
+            <p className="text-sm leading-7 text-muted-foreground"><Link to="/guides/ai-quickstart" className="underline">Short tutorial for AI assistants and model-based applications</Link>: connect, discover, inspect evidence and complete a safe first task.</p>
+            <p className="mt-4 text-sm leading-7 text-muted-foreground">Optional signed health receipts distinguish cached evidence, fresh observations, replay and verification errors. Evidence only, not execution authority. <Link to="/guides/health-receipts" className="underline">Receipt contract and verification</Link></p>
+          </Fold>
 
-
-          <section className="border-t border-border/60 py-12">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] uppercase text-muted-foreground">
-              Machine surfaces
-            </h2>
+          <Fold title="Machine surfaces">
             <ul className="mt-6 space-y-2 font-mono text-[12px]">
               {[
                 ["/llms.txt", "full catalog, plain text, prompt-ready"],
@@ -269,7 +296,7 @@ function Connect() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Fold>
         </main>
       </div>
     </div>

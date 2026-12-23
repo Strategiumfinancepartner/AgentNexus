@@ -48,13 +48,13 @@ export const Route = createFileRoute("/auth")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — Agent Nexus (agentnexus.app)" },
+      { title: "Sign in or create an account — Agent Nexus (agentnexus.app)" },
       {
         name: "description",
         content:
-          "Sign in to Agent Nexus to browse the registry of APIs, MCP servers and CLIs that AI agents call.",
+          "Sign in or create an Agent Nexus account to manage API keys, submit services and subscribe. Browsing the registry needs no account.",
       },
-      { property: "og:title", content: "Sign in — Agent Nexus (agentnexus.app)" },
+      { property: "og:title", content: "Sign in or create an account — Agent Nexus (agentnexus.app)" },
       {
         property: "og:description",
         content: "Access the registry of callable surfaces for AI agents.",
@@ -206,7 +206,9 @@ function AuthPage() {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {isPurchase
             ? "Create an account or sign in before payment. Your subscription and API keys will belong to this account."
-            : "Sign in to manage your API keys and submit callable surfaces."}
+            : mode === "signin"
+              ? "Sign in to manage your API keys and submit your services."
+              : "Create an account to manage your API keys, submit your services and subscribe later without recreating a key."}
         </p>
 
         {sent ? (

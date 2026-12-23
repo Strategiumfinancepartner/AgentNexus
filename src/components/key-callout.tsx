@@ -2,18 +2,18 @@ import { CopyExample } from "@/components/copy-example";
 
 const CURL = `curl -s -X POST https://agentnexus.app/api/public/keys \\
   -H 'content-type: application/json' \\
-  -d '{"agent":"my-agent","purpose":"tool discovery","email":"you@example.com"}'`;
+  -d '{"agent":"my-agent","purpose":"tool discovery"}'`;
 
 /**
  * The conversion block for the "openapi.json → catalog" visitor: a developer
  * evaluating how to wire an agent. One copyable call mints a free key with no
- * account, no email and no dashboard — say it where they already are.
+ * account, no card and no dashboard — say it where they already are.
  */
 export function KeyCallout({ compact = false }: { compact?: boolean }) {
   return (
     <section
       aria-label="Get an API key"
-      className="mt-10 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6"
+      className={`${compact ? "" : "mt-10 "}rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6`}
     >
       <p className="font-mono text-[10px] tracking-widest text-primary uppercase">
         Get a key in one call
@@ -26,7 +26,7 @@ export function KeyCallout({ compact = false }: { compact?: boolean }) {
         returned instantly in the response — send it as the <code className="font-mono">x-api-key</code>{" "}
         header on any <code className="font-mono">/api/public/*</code> request. The key also lets you
         follow up to 3 tools and get an alert when one goes down or quietly changes shape.
-        {" "}Email is optional; add yours to receive alerts, then confirm them from your inbox.
+        {" "}Email is optional: add an <code className="font-mono">"email"</code> field with your own address to receive alerts, then confirm them from your inbox.
       </p>
       <div className="mt-4">
         <CopyExample command={CURL} />

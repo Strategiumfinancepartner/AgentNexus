@@ -55,6 +55,34 @@ export const getPublicCatalog = createServerFn({ method: "GET" }).handler(
   },
 );
 
+export type HomeStats = { services: number | null; lastCheckedAt: string | null };
+
+/** Live figures for the home page. Never throws: the page renders without them. */
+export const getHomeStats = createServerFn({ method: "GET" }).handler(
+  async (): Promise<HomeStats> => {
+    try {
+      const { supabaseAnon } = await import("@/lib/mcp/supabase");
+      const { data, count, error } = await supabaseAnon().from("entries")
+        .select("health_checked_at", { count: "exact" })
+        .eq("status", "approved")
+        .not("health_checked_at", "is", null)
+        .order("health_checked_at", { ascending: false })
+        .limit(1);
+      if (error) return { services: null, lastCheckedAt: null };
+      const total = await supabaseAnon().from("entries")
+        .select("slug", { count: "exact", head: true })
+        .eq("status", "approved");
+      const row = (data ?? [])[0] as { health_checked_at?: string | null } | undefined;
+      return {
+        services: total.error ? (count ?? null) : (total.count ?? count ?? null),
+        lastCheckedAt: row?.health_checked_at ?? null,
+      };
+    } catch {
+      return { services: null, lastCheckedAt: null };
+    }
+  },
+);
+
 export type PublicEntryDetail = PublicEntry & {
   description: string;
   capabilities: string[];

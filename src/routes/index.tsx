@@ -3,6 +3,7 @@ import { HomeTry } from "@/components/home-try";
 import { useState } from "react";
 import { registry, type Entry } from "@/lib/registry";
 import { handleAnonymousMcpPost } from "@/lib/mcp/anonymous.server";
+import { getHomeStats } from "@/lib/public-registry.functions";
 
 export const Route = createFileRoute("/")({
   server: {
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/")({
       POST: async ({ request }) => handleAnonymousMcpPost(request),
     },
   },
+  loader: () => getHomeStats(),
   head: () => ({
     meta: [
       { title: "Agent Nexus (agentnexus.app) — Infrastructure for AI agents" },
@@ -47,6 +49,10 @@ const NAV_LINKS: { label: string; to: string; external?: boolean }[] = [
 function Index() {
   const [filter, setFilter] = useState<"all" | Entry["category"]>("all");
   const [menuOpen, setMenuOpen] = useState(false);
+  const stats = Route.useLoaderData();
+  const checked = stats.lastCheckedAt && !Number.isNaN(Date.parse(stats.lastCheckedAt))
+    ? `${new Date(stats.lastCheckedAt).toISOString().slice(0, 16).replace("T", " ")} UTC`
+    : null;
   const items = registry.filter((e) => filter === "all" || e.category === filter);
 
   return (
@@ -135,40 +141,34 @@ function Index() {
         </header>
 
         <main>
-          <section className="pt-14 pb-14 sm:pt-24 sm:pb-20">
+          <section className="pt-8 pb-14 sm:pt-20 sm:pb-20">
             <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-primary">
-              The agentic web
+              Infrastructure for AI agents
             </p>
-            <h1 className="mt-6 text-4xl leading-[1.1] font-medium tracking-tight text-balance sm:text-5xl">
-              The next billion users of the internet
-              <span className="text-muted-foreground"> won't be human.</span>
+            <h1 className="mt-4 text-3xl leading-[1.12] font-medium tracking-tight text-balance sm:mt-6 sm:text-5xl">
+              Find a reliable service for your agent,
+              <span className="text-muted-foreground"> with its health verified.</span>
             </h1>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Agents don't need landing pages — they need interfaces they can
-              call. Agent Nexus catalogs that layer: APIs, MCP servers and CLIs,
-              probed continuously so an agent knows what still answers.
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:mt-6 sm:text-base">
+              Describe a task. Agent Nexus returns the APIs, MCP servers and CLIs
+              that can do it, probed continuously so your agent knows what still answers.
             </p>
-            <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <Link
-                to="/connect"
-                className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                Connect an agent
-              </Link>
-              <Link
-                to="/explore"
-                className="inline-flex h-10 items-center rounded-full border border-border px-5 text-sm font-medium transition-colors hover:bg-accent"
-              >
+            {(stats.services !== null || checked) && (
+              <p className="mt-3 font-mono text-[11px] text-muted-foreground">
+                {stats.services !== null && <span>{stats.services.toLocaleString("en-US")} services indexed</span>}
+                {stats.services !== null && checked && <span> · </span>}
+                {checked && <span>latest health check {checked}</span>}
+              </p>
+            )}
+            <HomeTry />
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <Link to="/explore" className="text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground">
                 Browse the registry
               </Link>
-              <a
-                href="#home-free-key"
-                className="inline-flex h-10 items-center rounded-full border border-primary/60 px-5 text-sm font-medium text-primary transition-colors hover:bg-accent"
-              >
-                Free key: 1,000 calls/day
-              </a>
+              <Link to="/guides/connect" className="text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground">
+                Guides for each tool
+              </Link>
             </div>
-            <HomeTry />
           </section>
 
 

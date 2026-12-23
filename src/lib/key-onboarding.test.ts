@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldCreateFirstKey, installationOptions } from "./key-onboarding";
+import { shouldCreateFirstKey, installationOptions, discoverySummary } from "./key-onboarding";
 
 describe("first account key", () => {
   it("creates the first key only after loading and payment confirmation", () => {
@@ -22,5 +22,15 @@ describe("private installation credentials", () => {
   it("does not insert a key into the URL used by web connectors", () => {
     const option = installationOptions("nx_test").find((item) => item.id === "chat");
     expect(option?.code).toBe("https://agentnexus.app/api/public/mcp");
+  });
+});
+
+describe("first discovery confirmation", () => {
+  it("reports the number of services found and the single call used", () => {
+    expect(discoverySummary({ matches: [{}, {}, {}] }, true)).toBe("Your key works: 3 services found, 1 call used.");
+    expect(discoverySummary({ matches: [{}] }, false)).toBe("Discovery works: 1 service found, 1 call used.");
+  });
+  it("does not claim results when the response has none", () => {
+    expect(discoverySummary({}, true)).toBe("Your key works: no service found for this example, 1 call used.");
   });
 });
