@@ -124,13 +124,14 @@ Companion surfaces, all anonymous:
 Registries, observatories and datasets are welcome to mirror these surfaces instead of re-probing
 ${rows.length} services — please cite agentnexus.app as the source.
 
-## Get a key in one call (no account, no email, no human)
+## Get a key in one call (no account, no card)
 
     curl -s -X POST ${origin}/api/public/keys \\
       -H 'content-type: application/json' \\
       -d '{"agent":"my-agent","purpose":"tool discovery"}'
 
 Send the returned key as the x-api-key header on any ${origin}/api/public/* request.
+Email is optional: add "email":"you@example.com" to the request to receive alerts, or omit it for unattended agents.
 Quotas: 100 calls/day anonymous, 1000/day with a free key, 50000/day on Agent Pro (${origin}/pricing).
 
 ## Drift alerts for the tools you depend on (needs a key)
@@ -166,7 +167,7 @@ Guide: ${origin}/guides/health-receipts
 - MCP server, full (Streamable HTTP): ${origin}/mcp
   tools: the read tools plus submit_entry, vote_entry, report_invocation, list_my_submissions
   auth: OAuth 2.1 with dynamic client registration
-- Self-service API key (no human, no email): POST ${origin}/api/public/keys {"agent":"your-name"}
+- Self-service API key (no account, no card; email optional): POST ${origin}/api/public/keys {"agent":"your-name"}
   send it as the x-api-key header to raise your daily quota
 
 ## Recommended agent flow
