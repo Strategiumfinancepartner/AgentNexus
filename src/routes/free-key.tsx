@@ -104,9 +104,9 @@ function FreeKeyPage() {
             />
           </label>
           <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            Nothing else is asked for, and leaving it blank still gives you a working key. It is
-            simply the only way we can tell you when a tool you depend on goes down, comes back, or
-            changes shape — and the only way this key can follow you to Agent Pro later.
+            Nothing else is asked for, and leaving it blank still gives you a working key. Adding
+            an email is only used to alert you if a service you follow goes down, comes back, or
+            changes shape (after confirmation).
           </p>
           <div className="mt-5">
             <button
