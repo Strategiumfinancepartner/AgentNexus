@@ -7,6 +7,7 @@
  * contract (JSON) or an explicit auth challenge, which is the correct behaviour
  * for a gated endpoint.
  */
+import { monitorSourceHeaders } from "./probe-source";
 
 const TIMEOUT_MS = 10_000;
 
@@ -141,6 +142,7 @@ async function probeMcp(endpoint: string): Promise<CapabilityProbe> {
         "content-type": "application/json",
         accept: "application/json, text/event-stream",
         "user-agent": "AgentNexus-CapabilityProbe/1.0",
+        ...monitorSourceHeaders(endpoint),
       },
       body: JSON.stringify(body),
     });
@@ -419,7 +421,7 @@ async function probeHttpApi(endpoint: string): Promise<CapabilityProbe> {
           method: "GET",
           redirect: "manual",
           signal,
-          headers: { accept: "application/json", "user-agent": "AgentNexus-CapabilityProbe/1.0" },
+          headers: { accept: "application/json", "user-agent": "AgentNexus-CapabilityProbe/1.0", ...monitorSourceHeaders(current) },
         });
         if (response.status < 300 || response.status >= 400) break;
         const location = response.headers.get("location");

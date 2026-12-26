@@ -15,6 +15,7 @@
  * real request path and catches envelope renames. Open endpoints are checked
  * against the full documented success schema.
  */
+import { monitorSourceHeaders } from "./probe-source";
 
 import { hasPlaceholder, isPublicHttpTarget } from "@/lib/capability-probe.server";
 
@@ -224,6 +225,7 @@ async function probeSchemaOnce(entry: { slug: string; endpoint: string }): Promi
       headers: {
         accept: "application/json",
         "user-agent": "AgentNexus-SchemaProbe/1.0",
+        ...monitorSourceHeaders(route),
         ...(profile.method === "POST" ? { "content-type": "application/json" } : {}),
         ...(profile.headers ?? {}),
       },

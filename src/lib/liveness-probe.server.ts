@@ -1,3 +1,5 @@
+import { monitorSourceHeaders } from "./probe-source";
+
 export type LivenessResult = { ok: boolean; status_code: number | null; latency_ms: number | null; error: string | null };
 
 /** Every HTTP attempt owns its timeout: a timed-out HEAD cannot abort GET. */
@@ -7,7 +9,7 @@ export async function probeLivenessOnce(url: string, firstMethod: "HEAD" | "GET"
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(url, { method, redirect: "follow", signal: controller.signal, headers: { "user-agent": "AgentNexus-HealthCheck/1.0" } });
+      const response = await fetch(url, { method, redirect: "follow", signal: controller.signal, headers: { "user-agent": "AgentNexus-HealthCheck/1.0", ...monitorSourceHeaders(url) } });
       // SSE bodies must not stay open after we have the status.
       await response.body?.cancel();
       return response;
