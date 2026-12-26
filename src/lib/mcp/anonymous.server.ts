@@ -331,7 +331,12 @@ export async function handleAnonymousMcpMessage(request: Request, message: any):
       return rpcResult(id, {}, quota.headers);
 
     case "tools/list":
-      return rpcResult(id, toolsList(), quota.headers);
+      return rpcResult(id, {
+        ...toolsList(),
+        resultType: "complete",
+        ttlMs: 0,
+        cacheScope: "private",
+      }, quota.headers);
 
     case "tools/call": {
       const result = await callTool(String(message?.params?.name ?? ""), message?.params?.arguments, request);
