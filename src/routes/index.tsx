@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Await, createFileRoute, Link } from "@tanstack/react-router";
 import { HomeTry } from "@/components/home-try";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { registry, type Entry } from "@/lib/registry";
 import { handleAnonymousMcpPost } from "@/lib/mcp/anonymous.server";
 import { getHomeStats } from "@/lib/public-registry.functions";
@@ -11,7 +11,8 @@ export const Route = createFileRoute("/")({
       POST: async ({ request }) => handleAnonymousMcpPost(request),
     },
   },
-  loader: () => getHomeStats(),
+  // Stream supplementary figures without holding up the heading or search form.
+  loader: () => ({ stats: getHomeStats() }),
   head: () => ({
     meta: [
       { title: "Agent Nexus (agentnexus.app) — Infrastructure for AI agents" },
@@ -49,10 +50,7 @@ const NAV_LINKS: { label: string; to: string; external?: boolean }[] = [
 function Index() {
   const [filter, setFilter] = useState<"all" | Entry["category"]>("all");
   const [menuOpen, setMenuOpen] = useState(false);
-  const stats = Route.useLoaderData();
-  const checked = stats.lastCheckedAt && !Number.isNaN(Date.parse(stats.lastCheckedAt))
-    ? `${new Date(stats.lastCheckedAt).toISOString().slice(0, 16).replace("T", " ")} UTC`
-    : null;
+  const { stats } = Route.useLoaderData();
   const items = registry.filter((e) => filter === "all" || e.category === filter);
 
   return (
@@ -153,13 +151,20 @@ function Index() {
               Describe a task. Agent Nexus returns the APIs, MCP servers and CLIs
               that can do it, probed continuously so your agent knows what still answers.
             </p>
-            {(stats.services !== null || checked) && (
-              <p className="mt-3 font-mono text-[11px] text-muted-foreground">
-                {stats.services !== null && <span>{stats.services.toLocaleString("en-US")} services indexed</span>}
-                {stats.services !== null && checked && <span> · </span>}
-                {checked && <span>latest health check {checked}</span>}
-              </p>
-            )}
+            <div className="mt-3 min-h-8 font-mono text-[11px] text-muted-foreground sm:min-h-4">
+              <Suspense fallback={null}>
+                <Await promise={stats}>{(figures) => {
+                  const checked = figures.lastCheckedAt && !Number.isNaN(Date.parse(figures.lastCheckedAt))
+                    ? `${new Date(figures.lastCheckedAt).toISOString().slice(0, 16).replace("T", " ")} UTC`
+                    : null;
+                  return (figures.services !== null || checked) ? <p>
+                    {figures.services !== null && <span>{figures.services.toLocaleString("en-US")} services indexed</span>}
+                    {figures.services !== null && checked && <span> · </span>}
+                    {checked && <span>latest health check {checked}</span>}
+                  </p> : null;
+                }}</Await>
+              </Suspense>
+            </div>
             <HomeTry />
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <Link to="/explore" className="text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground">
