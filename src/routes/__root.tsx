@@ -14,7 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
-const FONT_STYLESHEET = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap";
+const HEADING_FONT = "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2";
 
 function NotFoundComponent() {
   return (
@@ -99,12 +99,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "64x64" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "preload",
-        as: "style",
-        href: FONT_STYLESHEET,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+        href: HEADING_FONT,
       },
     ],
   }),
@@ -115,23 +116,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  useEffect(() => {
-    const fonts = document.getElementById("web-fonts") as HTMLLinkElement | null;
-    if (!fonts) return;
-    const enable = () => { fonts.media = "all"; };
-    // The load may have finished before React attached its event handlers.
-    if (fonts.sheet) enable();
-    else fonts.addEventListener("load", enable, { once: true });
-    return () => fonts.removeEventListener("load", enable);
-  }, []);
-
   return (
     <html lang="en">
       <head>
         <HeadContent />
-        <link id="web-fonts" rel="stylesheet" href={FONT_STYLESHEET} media="print"
-          onLoad={(event) => { event.currentTarget.media = "all"; }} />
-        <noscript><link rel="stylesheet" href={FONT_STYLESHEET} /></noscript>
       </head>
       <body>
         {children}
