@@ -311,6 +311,9 @@ function Index() {
             <Link to="/best-linkedin-apis" className="transition-colors hover:text-foreground">
               Best LinkedIn APIs
             </Link>
+            <Link to="/best-remote-desktop-apis" className="transition-colors hover:text-foreground">
+              Remote desktop tools
+            </Link>
             <Link to="/is-down" className="transition-colors hover:text-foreground">
               Is it down?
             </Link>

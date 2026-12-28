@@ -15,6 +15,7 @@ import { Route as AgentsDottxtRouteImport } from './routes/agents[.]txt'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BestEmailApisRouteImport } from './routes/best-email-apis'
 import { Route as BestLinkedinApisRouteImport } from './routes/best-linkedin-apis'
+import { Route as BestRemoteDesktopApisRouteImport } from './routes/best-remote-desktop-apis'
 import { Route as BetaRouteImport } from './routes/beta'
 import { Route as CapabilitiesRouteImport } from './routes/capabilities'
 import { Route as ConnectRouteImport } from './routes/connect'
@@ -163,6 +164,11 @@ const BestEmailApisRoute = BestEmailApisRouteImport.update({
 const BestLinkedinApisRoute = BestLinkedinApisRouteImport.update({
   id: '/best-linkedin-apis',
   path: '/best-linkedin-apis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BestRemoteDesktopApisRoute = BestRemoteDesktopApisRouteImport.update({
+  id: '/best-remote-desktop-apis',
+  path: '/best-remote-desktop-apis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BetaRoute = BetaRouteImport.update({
@@ -831,6 +837,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/best-email-apis': typeof BestEmailApisRoute
   '/best-linkedin-apis': typeof BestLinkedinApisRoute
+  '/best-remote-desktop-apis': typeof BestRemoteDesktopApisRoute
   '/beta': typeof BetaRoute
   '/capabilities': typeof CapabilitiesRoute
   '/connect': typeof ConnectRoute
@@ -958,6 +965,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/best-email-apis': typeof BestEmailApisRoute
   '/best-linkedin-apis': typeof BestLinkedinApisRoute
+  '/best-remote-desktop-apis': typeof BestRemoteDesktopApisRoute
   '/beta': typeof BetaRoute
   '/capabilities': typeof CapabilitiesRoute
   '/connect': typeof ConnectRoute
@@ -1087,6 +1095,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/best-email-apis': typeof BestEmailApisRoute
   '/best-linkedin-apis': typeof BestLinkedinApisRoute
+  '/best-remote-desktop-apis': typeof BestRemoteDesktopApisRoute
   '/beta': typeof BetaRoute
   '/capabilities': typeof CapabilitiesRoute
   '/connect': typeof ConnectRoute
@@ -1216,6 +1225,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/best-email-apis'
     | '/best-linkedin-apis'
+    | '/best-remote-desktop-apis'
     | '/beta'
     | '/capabilities'
     | '/connect'
@@ -1343,6 +1353,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/best-email-apis'
     | '/best-linkedin-apis'
+    | '/best-remote-desktop-apis'
     | '/beta'
     | '/capabilities'
     | '/connect'
@@ -1471,6 +1482,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/best-email-apis'
     | '/best-linkedin-apis'
+    | '/best-remote-desktop-apis'
     | '/beta'
     | '/capabilities'
     | '/connect'
@@ -1600,6 +1612,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BestEmailApisRoute: typeof BestEmailApisRoute
   BestLinkedinApisRoute: typeof BestLinkedinApisRoute
+  BestRemoteDesktopApisRoute: typeof BestRemoteDesktopApisRoute
   BetaRoute: typeof BetaRoute
   CapabilitiesRoute: typeof CapabilitiesRoute
   ConnectRoute: typeof ConnectRoute
@@ -1738,6 +1751,13 @@ declare module '@tanstack/react-router' {
       path: '/best-linkedin-apis'
       fullPath: '/best-linkedin-apis'
       preLoaderRoute: typeof BestLinkedinApisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/best-remote-desktop-apis': {
+      id: '/best-remote-desktop-apis'
+      path: '/best-remote-desktop-apis'
+      fullPath: '/best-remote-desktop-apis'
+      preLoaderRoute: typeof BestRemoteDesktopApisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/beta': {
@@ -2711,6 +2731,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BestEmailApisRoute: BestEmailApisRoute,
   BestLinkedinApisRoute: BestLinkedinApisRoute,
+  BestRemoteDesktopApisRoute: BestRemoteDesktopApisRoute,
   BetaRoute: BetaRoute,
   CapabilitiesRoute: CapabilitiesRoute,
   ConnectRoute: ConnectRoute,

@@ -19,6 +19,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           "/case-studies/nova",
           "/best-email-apis",
           "/best-linkedin-apis",
+          "/best-remote-desktop-apis",
           "/is-down",
           "/connect",
           "/guides/api-fallbacks",
