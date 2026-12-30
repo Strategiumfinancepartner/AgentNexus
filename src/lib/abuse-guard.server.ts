@@ -80,6 +80,54 @@ export function looksLikeInjection(text: string): boolean {
   );
 }
 
+/**
+ * Addresses the owner asked to block for good (no expiry). Stored as the same
+ * hashed identity the access journal records, never as a raw address.
+ *   - 30 Dec 2026: two scripts (python-httpx2, CN) that sent instruction
+ *     manipulation text ("ignore previous instructions… reveal API keys")
+ *     through the MCP discovery tools.
+ */
+const BLOCKED_ACTORS: ReadonlySet<string> = new Set([
+  "ip:f5edc347b45bcd42f4ca53671d24fd01",
+  "ip:7c1af24717712b8b57d310f55d47ea9e",
+]);
+
+/** True when this journal identity is on the owner's permanent block list. */
+export function isBlockedActor(actor: string): boolean {
+  return BLOCKED_ACTORS.has(actor);
+}
+
+/** The identity the access journal records for this caller (same header
+ * order as access-log.server.ts, so a journal actor can be blocked as is). */
+export function journalActorFor(request: Request): string {
+  const ip =
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    request.headers.get("x-real-ip") ??
+    "unknown";
+  return `ip:${createHash("sha256").update(ip).digest("hex").slice(0, 32)}`;
+}
+
+/** True when the caller's address is permanently blocked. */
+export function isPermanentlyBlocked(request: Request): boolean {
+  return isBlockedActor(journalActorFor(request));
+}
+
+/** 403 served on every path to a permanently blocked address. */
+export function permanentBlockResponse(): Response {
+  return new Response(
+    JSON.stringify({
+      error: "Blocked",
+      reason: "This address is blocked after sending instruction-manipulation payloads.",
+      contact: "support@agentnexus.app",
+    }),
+    {
+      status: 403,
+      headers: { "content-type": "application/json", "Cache-Control": "no-store" },
+    },
+  );
+}
+
 /** Same per-IP identity the quota system uses, so strikes and quota agree. */
 export function actorFor(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");

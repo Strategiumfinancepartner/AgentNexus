@@ -106,7 +106,27 @@ const accessLogMiddleware = createMiddleware().server(async (ctx: any) => {
   return result;
 });
 
+/**
+ * Refuses every request from an address on the owner's permanent block list.
+ * Runs after the access journal, so blocked attempts stay visible there.
+ * Fails open: a lookup error never blocks an honest caller.
+ */
+const blockedCallerMiddleware = createMiddleware().server(async (ctx: any) => {
+  const request: Request | undefined = ctx?.request;
+  if (request && !isLovableInternal(request)) {
+    try {
+      const { isPermanentlyBlocked, permanentBlockResponse } = await import(
+        "./lib/abuse-guard.server"
+      );
+      if (isPermanentlyBlocked(request)) return permanentBlockResponse();
+    } catch {
+      // fail open
+    }
+  }
+  return ctx.next();
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware, accessLogMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, accessLogMiddleware, blockedCallerMiddleware],
 }));

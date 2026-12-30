@@ -8,3 +8,4 @@
 - Mail goes only to a confirmed address (`account-email.server.ts` or a `/api/public/watch?confirm=` link). Why: no mail to third parties.
 - Decisions are pending-only, enforced in `moderateEntry` and the entries trigger. Why: direct writes must not bypass review.
 - Report bonus needs a logged listing open by the same caller within 24h. Why: no quota from unverifiable claims.
+- Owner-ordered permanent blocks are hashed journal identities in `abuse-guard.server.ts`, refused on every path by a request middleware placed after the access journal. Why: a block must cover all surfaces, stay visible in the journal, and never match by client name.
