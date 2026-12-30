@@ -3,6 +3,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   ENTRY_COLUMNS,
+  SAFE_ENTRY_COLUMNS,
+  asPublicEntry,
+  decisionBlock,
   assertAdmin,
   assertReviewer,
   listInput,
@@ -21,7 +24,7 @@ export const listEntries = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     let query = context.supabase
       .from("entries")
-      .select(ENTRY_COLUMNS)
+      .select(SAFE_ENTRY_COLUMNS)
       .eq("status", "approved")
       .order("name", { ascending: true })
       .limit(200);
@@ -39,7 +42,7 @@ export const listEntries = createServerFn({ method: "POST" })
 
     const { data: rows, error } = await query;
     if (error) throw new Error(error.message);
-    return (rows ?? []) as Entry[];
+    return ((rows ?? []) as unknown[]).map(asPublicEntry);
   });
 
 export const getEntry = createServerFn({ method: "POST" })
@@ -50,27 +53,31 @@ export const getEntry = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: entry, error } = await context.supabase
       .from("entries")
-      .select(ENTRY_COLUMNS)
+      .select(SAFE_ENTRY_COLUMNS)
       .eq("slug", data.slug.toLowerCase())
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!entry) return null;
+    const safe = asPublicEntry(entry);
 
     const { data: history } = await context.supabase
       .from("health_checks")
       .select("ok, status_code, latency_ms, error, checked_at")
-      .eq("entry_id", (entry as Entry).id)
+      .eq("entry_id", safe.id)
       .order("checked_at", { ascending: false })
       .limit(20);
 
-    return { entry: entry as Entry, history: history ?? [] };
+    return { entry: safe, history: history ?? [] };
   });
 
 /** Entries submitted by the signed-in user, whatever their status. */
 export const listMySubmissions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+    // Private columns (reviewer note) are not readable by browser roles: the
+    // server reads them for the verified caller's own rows only.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("entries")
       .select(ENTRY_COLUMNS)
       .eq("submitted_by", context.userId)
@@ -117,7 +124,8 @@ export const submitEntry = createServerFn({ method: "POST" })
         .single();
 
       if (!error) {
-        const email = (context.claims as { email?: string } | undefined)?.email;
+        const { verifiedAccountEmail } = await import("@/lib/account-email.server");
+        const email = await verifiedAccountEmail(context.userId);
         if (email) {
           try {
             const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
@@ -199,7 +207,7 @@ export const listVotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const [{ data: counts }, { data: mine }] = await Promise.all([
-      context.supabase.from("entry_vote_counts").select("entry_id, slug, votes"),
+      context.supabase.rpc("entry_vote_totals"),
       context.supabase.from("entry_votes").select("entry_id").eq("user_id", context.userId),
     ]);
     const votes: Record<string, number> = {};
@@ -246,7 +254,8 @@ export const listModerationQueue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertReviewer(context);
-    const { data, error } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("entries")
       .select(ENTRY_COLUMNS)
       .eq("status", "pending")
@@ -294,7 +303,23 @@ export const moderateEntry = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertReviewer(context);
-    const { error } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: current }, { data: isAdmin }] = await Promise.all([
+      supabaseAdmin.from("entries").select("status, submitted_by").eq("id", data.id).maybeSingle(),
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    ]);
+    if (!current) throw new Error("Listing not found");
+    const blocked = decisionBlock({
+      status: current.status,
+      submittedBy: current.submitted_by,
+      userId: context.userId,
+      isAdmin: Boolean(isAdmin),
+    });
+    if (blocked) throw new Error(blocked);
+
+    // The status filter makes the decision a one-time step even when two
+    // reviewers click at the same moment.
+    const { data: updated, error } = await context.supabase
       .from("entries")
       .update({
         status: data.decision,
@@ -302,8 +327,11 @@ export const moderateEntry = createServerFn({ method: "POST" })
         reviewed_by: context.userId,
         reviewed_at: new Date().toISOString(),
       })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .eq("status", "pending")
+      .select("id");
     if (error) throw new Error(error.message);
+    if (!updated?.length) throw new Error("This listing was already decided.");
 
     // Tell the submitter, when they left an address. Best-effort: a mail
     // failure must never block moderation.
@@ -340,6 +368,16 @@ export const setEntryFlags = createServerFn({ method: "POST" })
     }
     if (typeof data.featured === "boolean") patch.featured = data.featured;
     if (Object.keys(patch).length === 0) return { ok: true as const };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: current }, { data: isAdmin }] = await Promise.all([
+      supabaseAdmin.from("entries").select("submitted_by").eq("id", data.id).maybeSingle(),
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    ]);
+    if (!current) throw new Error("Listing not found");
+    if (!isAdmin && current.submitted_by === context.userId) {
+      throw new Error("Reviewers cannot badge or feature their own listing.");
+    }
 
     const { error } = await context.supabase.from("entries").update(patch).eq("id", data.id);
     if (error) throw new Error(error.message);

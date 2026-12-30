@@ -44,6 +44,43 @@ export type Entry = {
 export const ENTRY_COLUMNS =
   "id, slug, name, category, summary, description, auth_mode, endpoint, docs_url, tags, capabilities, auth_params, input_format, output_format, rate_limit, pricing, invocation_example, verified, verified_at, featured, checks_total, checks_ok, avg_latency_ms, status, submitted_by, submitted_by_actor, review_note, health_ok, health_status_code, health_latency_ms, health_checked_at, created_at, updated_at";
 
+/** Columns never granted to browser roles: reviewer notes and who submitted. */
+export const PRIVATE_ENTRY_COLUMNS = ["submitted_by", "submitted_by_actor", "review_note"] as const;
+
+/** ENTRY_COLUMNS minus the private ones, for reads that run as the signed-in user. */
+export const SAFE_ENTRY_COLUMNS = ENTRY_COLUMNS.split(", ")
+  .filter((c) => !(PRIVATE_ENTRY_COLUMNS as readonly string[]).includes(c))
+  .join(", ");
+
+/** Fills the private fields with null so a safe row still has the Entry shape. */
+export function asPublicEntry(row: unknown): Entry {
+  return { ...(row as Entry), submitted_by: null, submitted_by_actor: null, review_note: null };
+}
+
+/**
+ * Who may decide a listing: only a pending one, and never the reviewer's own
+ * submission unless they are the administrator.
+ */
+export function decisionBlock(input: {
+  status: string;
+  submittedBy: string | null;
+  userId: string;
+  isAdmin: boolean;
+}): string | null {
+  if (input.status !== "pending") return "This listing was already decided.";
+  if (!input.isAdmin && input.submittedBy && input.submittedBy === input.userId) {
+    return "Reviewers cannot decide their own listing.";
+  }
+  return null;
+}
+
+/** Splits a quota identity ("key:<id>" or "user:<id>") for evidence lookups. */
+export function creditIdentity(actor: string | null | undefined): { column: "api_key_id" | "user_id"; id: string } | null {
+  const m = /^(key|user):([0-9a-f-]{36})$/i.exec(actor ?? "");
+  if (!m) return null;
+  return { column: m[1]!.toLowerCase() === "key" ? "api_key_id" : "user_id", id: m[2]! };
+}
+
 export const listInput = z.object({
   search: z.string().trim().max(120).optional().default(""),
   category: z.enum(["all", ...CATEGORIES]).optional().default("all"),

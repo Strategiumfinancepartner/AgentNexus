@@ -201,10 +201,10 @@ export default defineTool({
 
       if (!error) {
         const row = data as { id: string; slug: string; status: string };
-        if (input.contact_email) {
-          const { storeSubmissionContact } = await import("@/lib/submission-notify.server");
-          await storeSubmissionContact(row.id, input.contact_email);
-        }
+        const { storeSubmissionContact, contactNote } = await import("@/lib/submission-notify.server");
+        const contactState = input.contact_email
+          ? await storeSubmissionContact(row.id, input.contact_email, ctx.getUserId())
+          : "none";
         const out = { slug: row.slug, status: row.status };
         return {
           content: [
@@ -213,9 +213,7 @@ export default defineTool({
               text:
                 `Submitted "${input.name}" as ${row.slug} (status: ${row.status}). A reviewer will approve it before it becomes publicly discoverable.\n` +
                 `Track the decision: GET https://agentnexus.app/api/public/submission?slug=${row.slug}` +
-                (input.contact_email
-                  ? `\nWe will also email ${input.contact_email} once a reviewer decides.`
-                  : `\nPass contact_email next time and we email you the decision.`),
+                contactNote(contactState, input.contact_email, "Pass contact_email next time and we email you the decision."),
             },
           ],
           structuredContent: out,

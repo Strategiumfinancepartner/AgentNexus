@@ -1,6 +1,5 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "list_my_submissions",
@@ -14,11 +13,15 @@ export default defineTool({
     if (!ctx.isAuthenticated()) {
       throw new ToolError("Sign in to Agent Nexus to list your submissions.");
     }
-    const supabase = supabaseForUser(ctx);
-    const { data, error } = await supabase
+    const userId = ctx.getUserId();
+    if (!userId) throw new ToolError("Sign in to Agent Nexus to list your submissions.");
+    // Reviewer notes are not readable by browser roles: the server reads the
+    // verified caller's own rows.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("entries")
       .select("slug, name, category, status, review_note, endpoint, created_at")
-      .eq("submitted_by", ctx.getUserId())
+      .eq("submitted_by", userId)
       .order("created_at", { ascending: false })
       .limit(100);
 

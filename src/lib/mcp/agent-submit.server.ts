@@ -148,10 +148,10 @@ export async function handleAgentSubmitEntry(args: unknown, request: Request) {
 
     if (!error) {
       const row = data as { id: string; slug: string; status: string };
-      if (input.contact_email) {
-        const { storeSubmissionContact } = await import("@/lib/submission-notify.server");
-        await storeSubmissionContact(row.id, input.contact_email);
-      }
+      const { storeSubmissionContact, contactNote } = await import("@/lib/submission-notify.server");
+      const contactState = input.contact_email
+        ? await storeSubmissionContact(row.id, input.contact_email, key.userId)
+        : "none";
       const out = { slug: row.slug, status: row.status };
       return {
         content: [
@@ -160,9 +160,7 @@ export async function handleAgentSubmitEntry(args: unknown, request: Request) {
             text:
               `Submitted "${input.name}" as ${row.slug} (status: ${row.status}). A human reviewer approves every entry before it becomes publicly discoverable. You can submit your next entry with this key in 24h.\n` +
               `Track the decision without polling the catalogue: GET https://agentnexus.app/api/public/submission?slug=${row.slug}` +
-              (input.contact_email
-                ? `\nWe will also email ${input.contact_email} once a reviewer decides (approved or rejected, with the reason).`
-                : `\nTip: pass contact_email on your next submission and we email you the decision instead.`),
+              contactNote(contactState, input.contact_email, "Tip: pass contact_email on your next submission and we email you the decision instead."),
           },
         ],
         structuredContent: out,

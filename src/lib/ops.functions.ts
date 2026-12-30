@@ -85,7 +85,7 @@ export const getOpsInsights = createServerFn({ method: "POST" })
         .not("capability_checked_at", "is", null)
         .order("capability_ok", { ascending: true })
         .limit(60),
-      context.supabase
+      (await import("@/integrations/supabase/client.server")).supabaseAdmin
         .from("entries")
         .select(ENTRY_COLUMNS)
         .eq("status", "approved")

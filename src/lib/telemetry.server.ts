@@ -79,18 +79,48 @@ export async function recordInvocationReport(
 
   // Reciprocity: a real report buys a few extra calls today. Small on purpose —
   // sustained volume is what Agent Pro is for.
+  // The bonus is decided from our own logs, never from the caller's word:
+  // the same key or account must have opened this listing in the last 24h,
+  // and a listing earns a caller one credit per day.
   let bonusCalls = 0;
   if (report.creditActor) {
     try {
-      const { REPORT_BONUS_CALLS, REPORT_BONUS_MAX } = await import("@/lib/quota.server");
-      const { data } = await client.rpc("grant_report_credit", { _actor: report.creditActor });
-      const reports = Number(data ?? 0);
-      bonusCalls = Math.min(reports * REPORT_BONUS_CALLS, REPORT_BONUS_MAX);
+      const { creditIdentity } = await import("@/lib/registry-core");
+      const identity = creditIdentity(report.creditActor);
+      const opened =
+        identity && /^[a-z0-9-]{1,80}$/.test(slug)
+          ? await callerOpenedListing(client, identity, slug)
+          : false;
+      if (opened && (await consumeRateLimit(`report-credit:${slug}`, report.creditActor, 1, 86400))) {
+        const { REPORT_BONUS_CALLS, REPORT_BONUS_MAX } = await import("@/lib/quota.server");
+        const { data } = await client.rpc("grant_report_credit", { _actor: report.creditActor });
+        const reports = Number(data ?? 0);
+        bonusCalls = Math.min(reports * REPORT_BONUS_CALLS, REPORT_BONUS_MAX);
+      }
     } catch {
       bonusCalls = 0;
     }
   }
   return { ok: true, bonusCalls };
+}
+
+/** True when our access log shows this key or account opened the listing in the last 24h. */
+async function callerOpenedListing(
+  client: AdminClient,
+  identity: { column: "api_key_id" | "user_id"; id: string },
+  slug: string,
+): Promise<boolean> {
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { data } = await client
+    .from("access_events")
+    .select("path")
+    .eq(identity.column, identity.id)
+    .gte("created_at", since)
+    .ilike("path", `%${slug}%`)
+    .limit(50);
+  // The slug must be a whole path or query value, not a fragment of another slug.
+  const whole = new RegExp(`(^|[/=])${slug}($|[/?&#])`);
+  return ((data ?? []) as { path: string }[]).some((r) => whole.test(r.path));
 }
 
 /**

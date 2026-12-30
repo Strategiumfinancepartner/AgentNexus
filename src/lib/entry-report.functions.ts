@@ -10,14 +10,14 @@ export const getEntryReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ slug: z.string().regex(/^[a-z0-9-]{1,80}$/) }).parse(d))
   .handler(async ({ data, context }): Promise<{ allowed: false } | { allowed: true; report: EntryReport; watchers: number; reports: number }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [{ data: isAdmin }, { data: isMod }, { data: own }] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "moderator" }),
-      context.supabase.from("entries").select("id").eq("slug", data.slug).eq("submitted_by", context.userId).maybeSingle(),
+      supabaseAdmin.from("entries").select("id").eq("slug", data.slug).eq("submitted_by", context.userId).maybeSingle(),
     ]);
     if (!isAdmin && !isMod && !own) return { allowed: false };
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const since = new Date(Date.now() - DAYS * 86400_000).toISOString();
     const { data: entry } = await supabaseAdmin.from("entries").select("id").eq("slug", data.slug).maybeSingle();
 

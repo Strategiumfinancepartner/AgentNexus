@@ -57,6 +57,7 @@ export const Route = createFileRoute("/api/public/report")({
                 error: "optional string",
                 latency_ms: "optional int",
               },
+              bonus_rule: "A report earns bonus calls once per listing per day, when the same API key opened that listing in the last 24 hours.",
             }),
             { status: 400, headers: cors },
           );
@@ -95,7 +96,7 @@ export const Route = createFileRoute("/api/public/report")({
           JSON.stringify({
             success: true,
             bonus_calls_today: result.bonusCalls ?? 0,
-            note: `Thanks — reporting earns +${REPORT_BONUS_CALLS} calls today (max +${REPORT_BONUS_MAX}). For sustained volume (50,000 calls/day), see https://agentnexus.app/pricing.`,
+            note: `Thanks. A report earns +${REPORT_BONUS_CALLS} calls today (max +${REPORT_BONUS_MAX}) once per listing, when the same API key opened that listing in the last 24 hours. For sustained volume (50,000 calls/day), see https://agentnexus.app/pricing.`,
           }),
           { headers: cors },
         );

@@ -43,6 +43,19 @@ export const Route = createFileRoute("/api/public/watch")({
             .eq("confirm_token", confirm)
             .maybeSingle();
           if (!watch) {
+            // The same link format confirms a publisher's custom alert address
+            // and a submitter's contact address.
+            const now = new Date().toISOString();
+            const { data: alertRow } = await admin.from("entry_alert_settings").select("entry_id").eq("email_confirm_token", confirm).maybeSingle();
+            if (alertRow) {
+              await admin.from("entry_alert_settings").update({ email_confirmed_at: now, email_confirm_token: null }).eq("entry_id", alertRow.entry_id);
+              return new Response("<p style='font-family:sans-serif'>Confirmed. Alerts for this listing will now reach this address.</p>", { headers: { "Content-Type": "text/html" } });
+            }
+            const { data: contactRow } = await admin.from("submission_contacts").select("entry_id").eq("confirm_token", confirm).maybeSingle();
+            if (contactRow) {
+              await admin.from("submission_contacts").update({ confirmed_at: now, confirm_token: null }).eq("entry_id", contactRow.entry_id);
+              return new Response("<p style='font-family:sans-serif'>Confirmed. We will email this address once a reviewer decides on the listing.</p>", { headers: { "Content-Type": "text/html" } });
+            }
             return new Response(
               "<p style='font-family:sans-serif'>This confirmation link is no longer valid. Follow the tool again to get a new one.</p>",
               { headers: { "Content-Type": "text/html" } },
@@ -144,6 +157,19 @@ export const Route = createFileRoute("/api/public/watch")({
 
         // Double opt-in for email watches: nobody can subscribe an address
         // without access to its inbox. Alerts only flow after confirmation.
+        if (existing?.confirmed_at && !key) {
+          // Without a key the caller has not proven they own this address, so
+          // the answer must not reveal that it already follows the tool.
+          return json({
+            ok: true,
+            following: entry.slug,
+            alerts_to: notifyEmail,
+            alerts_on: ["down", "back up", "schema drift", "tools/list change"],
+            confirmation_required: true,
+            note: "Check the inbox of this address and confirm: alerts start after confirmation.",
+            plan_limit: limit,
+          });
+        }
         if (existing?.confirmed_at) {
           return json({ ok: true, following: entry.slug, alerts_to: notifyEmail, alerts_on: ["down", "back up", "schema drift", "tools/list change"], plan_limit: limit });
         }
@@ -161,7 +187,15 @@ export const Route = createFileRoute("/api/public/watch")({
               console.error("watch confirmation email failed", error);
             }
           }
-          return json({ ok: true, following: entry.slug, alerts_to: notifyEmail, confirmation_required: true });
+          return json({
+            ok: true,
+            following: entry.slug,
+            alerts_to: notifyEmail,
+            alerts_on: ["down", "back up", "schema drift", "tools/list change"],
+            confirmation_required: true,
+            note: "Check the inbox of this address and confirm: alerts start after confirmation.",
+            plan_limit: limit,
+          });
         }
         const confirmToken = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
         const { data: saved, error } = await admin

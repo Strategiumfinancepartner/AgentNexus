@@ -70,7 +70,8 @@ export function PublisherAlertSettings({ slug }: { slug: string }) {
         <div className="sm:col-span-2 flex flex-wrap gap-3">
           <button type="submit" disabled={!canEdit || saveM.isPending} className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50">Save alerts</button>
           <button type="button" disabled={!canEdit || !settings || testM.isPending} onClick={() => testM.mutate()} className="rounded-md border border-border px-3 py-1.5 text-sm text-foreground disabled:opacity-50">Send test alert</button>
-          {saveM.isSuccess ? <span className="text-sm text-muted-foreground">Saved.</span> : null}
+          {saveM.isSuccess ? <span className="text-sm text-muted-foreground">{saveM.data?.confirmationRequired ? "Saved. We sent a confirmation link to this address; alerts go to your account email until it is confirmed." : "Saved."}</span> : null}
+          {!saveM.isSuccess && settings?.email && !settings.email_confirmed ? <span className="text-sm text-muted-foreground">Alert email awaiting confirmation; alerts go to your account email meanwhile.</span> : null}
           {saveM.error ? <span className="text-sm text-destructive">{(saveM.error as Error).message}</span> : null}
           {testM.data ? <span className="text-sm text-muted-foreground">Test sent on {testM.data.sent}/{testM.data.total} channel(s).</span> : null}
           {testM.error ? <span className="text-sm text-destructive">{(testM.error as Error).message}</span> : null}

@@ -324,6 +324,8 @@ export type Database = {
           alert_schema: boolean
           drop_percent: number
           email: string | null
+          email_confirm_token: string | null
+          email_confirmed_at: string | null
           entry_id: string
           last_state: string | null
           min_volume: number | null
@@ -339,6 +341,8 @@ export type Database = {
           alert_schema?: boolean
           drop_percent?: number
           email?: string | null
+          email_confirm_token?: string | null
+          email_confirmed_at?: string | null
           entry_id: string
           last_state?: string | null
           min_volume?: number | null
@@ -353,6 +357,8 @@ export type Database = {
           alert_schema?: boolean
           drop_percent?: number
           email?: string | null
+          email_confirm_token?: string | null
+          email_confirmed_at?: string | null
           entry_id?: string
           last_state?: string | null
           min_volume?: number | null
@@ -823,6 +829,8 @@ export type Database = {
       }
       submission_contacts: {
         Row: {
+          confirm_token: string | null
+          confirmed_at: string | null
           created_at: string
           email: string
           entry_id: string
@@ -831,6 +839,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          confirm_token?: string | null
+          confirmed_at?: string | null
           created_at?: string
           email: string
           entry_id: string
@@ -838,6 +848,8 @@ export type Database = {
           notified_decision?: string | null
         }
         Update: {
+          confirm_token?: string | null
+          confirmed_at?: string | null
           created_at?: string
           email?: string
           entry_id?: string
@@ -1133,6 +1145,14 @@ export type Database = {
       ensure_first_account_key: {
         Args: { p_hash: string; p_prefix: string; p_user_id: string }
         Returns: boolean
+      }
+      entry_vote_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entry_id: string
+          slug: string
+          votes: number
+        }[]
       }
       get_reputation: {
         Args: { _user_id: string }
