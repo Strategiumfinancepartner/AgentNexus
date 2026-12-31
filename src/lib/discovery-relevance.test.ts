@@ -68,3 +68,42 @@ describe("fallback phrasing", () => {
     expect(discover("charge a card", [qr, paddle]).matches[0]?.slug).toBe("paddle-api");
   });
 });
+
+describe("public advisory discovery", () => {
+  const osv = {
+    ...entry("osv-vulnerability-api", ["vulnerability_query", "batch_query", "advisory_lookup"], "Query known vulnerabilities for a package version or commit."),
+    name: "OSV", description: "Open Source Vulnerabilities database. POST a package and version, get matching advisories.",
+    tags: ["security", "devtools", "supply-chain"],
+  };
+  const unrelated = [
+    entry("golemreach-mcp", ["look-around", "read-agent-guide"]),
+    entry("face-shape-guide-lookup-api", ["read only lookup published face shape"]),
+    entry("garmlink-ai-mcp", ["read-sleep-data", "list-personal-records"]),
+    entry("posthare-mcp", ["read-post-results"]),
+    entry("tunesizzle-mcp", ["list-my-songs"]),
+  ];
+  it("package advisories prioritize the vulnerability database over a general dependency graph", () => {
+    const deps = entry("deps-dev-api", ["dependency_graph", "license_lookup", "advisory_lookup"], "Dependency graphs, licenses and advisories across npm, PyPI, Go, Maven, Cargo.");
+    deps.description = "Package metadata and dependency information";
+    expect(discover("list advisories for a package, read-only", [deps, osv]).matches[0]?.slug).toBe(osv.slug);
+  });
+  it.each([
+    "look up a CVE by ID, read-only",
+    "list advisories for a package, read-only",
+    "public security vulnerability advisories CVE lookup, read-only",
+  ])("%s ranks OSV first without unrelated capability matches", (need) => {
+    const result = discover(need, [...unrelated, osv]);
+    expect(result.matches.map((match) => match.slug)).toEqual([osv.slug]);
+    expect(result.matches[0]?.current_health.status).toBe("up");
+  });
+  it("read-only wording cannot label unrelated sources exact when an advisory source is missing", () => {
+    const result = discover("look up a CVE by ID, read-only", unrelated);
+    expect(result.coverage).toBe("none");
+    expect(result.uncovered).toBe(true);
+  });
+  it("advisory singular and plural both match a declared advisory lookup", () => {
+    for (const need of ["advisory lookup", "advisories lookup"]) {
+      expect(discover(need, [osv]).matches[0]?.slug).toBe(osv.slug);
+    }
+  });
+});

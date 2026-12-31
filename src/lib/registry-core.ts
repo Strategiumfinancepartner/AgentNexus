@@ -183,6 +183,7 @@ const STOPWORDS = new Set([
   "the","a","an","to","for","of","and","or","with","i","need","want","how","do","can","my",
   "je","dois","veux","un","une","des","de","du","la","le","les","pour","avec","comment",
   "find", "get", "by", "from", "using", "use", "please",
+  "look", "up", "list", "read", "only",
 ]);
 
 /**
@@ -192,6 +193,13 @@ const STOPWORDS = new Set([
  * "ticket" reaches an issue tracker.
  */
 const SYNONYMS: Record<string, string[]> = {
+  cve: ["vulnerability", "vulnerabilities", "advisory", "advisories"],
+  vulnerability: ["vulnerabilities"],
+  vulnerabilities: ["vulnerability"],
+  advisory: ["advisories", "vulnerability", "vulnerabilities"],
+  advisories: ["advisory", "vulnerability", "vulnerabilities"],
+  package: ["packages"],
+  packages: ["package"],
   meteo: ["weather", "forecast"],
   metéo: ["weather", "forecast"],
   temps: ["weather"],
@@ -329,8 +337,9 @@ export function needTokens(need: string): string[] {
 
 /** Domain words must describe the service, not its incidental payment method.
  * Keep this shared by HTTP, MCP and A2A discovery. */
-function discoveryDomain(need: string): "currency" | "llm" | null {
+function discoveryDomain(need: string): "currency" | "llm" | "advisory" | null {
   const words = need.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/\bcve\b|\bvulnerabilit(?:y|ies)\b|\badvisor(?:y|ies)\b/.test(words)) return "advisory";
   const currencies = words.match(/\b(?:usd|eur|gbp|jpy|chf|cad|aud|cny|inr)\b/g) ?? [];
   if (new Set(currencies).size >= 2 || /\b(?:currency|currencies|forex|fx|devises)\b|exchange rates?|taux de change/.test(words)) return "currency";
   if (!/\b(?:3d|mesh|stl)\b/.test(words) && /\bllms?\b|\bai models?\b|large language models?/.test(words)) return "llm";
@@ -363,6 +372,7 @@ function eligibleForDomain(entry: MatchSource, domain: ReturnType<typeof discove
   if (!domain) return true;
   const capabilities = (entry.capabilities ?? []).join(" ").toLowerCase().replace(/[_-]/g, " ");
   const description = `${entry.name} ${entry.summary} ${entry.description ?? ""}`.toLowerCase();
+  if (domain === "advisory") return /\bcve\b|\bvulnerabilit(?:y|ies)\b|\badvisor(?:y|ies)\b/.test(`${capabilities} ${description}`);
   if (domain === "currency") return /convert currency|currency conversion|exchange rates?|historical fx|forex/.test(capabilities);
   // Some submitters tag pricing calculators as generic "AI inference".
   // Actual chat/embedding tools are stronger evidence than these broad tags.
