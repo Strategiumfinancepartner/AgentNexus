@@ -32,10 +32,19 @@ export const Route = createFileRoute("/registry/$slug_/kit")({
   component: Kit,
 });
 
+/** A short search phrase from the summary, cut at a word boundary, never mid-word. */
+function shortNeed(summary: string): string {
+  const first = (summary.split(/[.;:!?]/)[0] ?? summary).trim();
+  if (first.length <= 90) return first;
+  const cut = first.slice(0, 90);
+  const end = cut.lastIndexOf(" ");
+  return (end > 20 ? cut.slice(0, end) : cut).replace(/[,\s]+(and|or|to|with|for|the|a|an|of|in)?$/i, "");
+}
+
 function Kit() {
   const e = Route.useLoaderData();
   const url = `${ORIGIN}/registry/${e.slug}`;
-  const need = e.capabilities[0] ?? e.summary.slice(0, 60);
+  const need = e.capabilities[0] ?? shortNeed(e.summary);
   const readme = `## Find ${e.name} on Agent Nexus
 
 ${e.name} is listed on [Agent Nexus](${url}), an independent registry that AI agents use to discover, verify and replace external services. The listing shows live health checks, auth mode and a tested call example, so agents can check ${e.name} before calling it.
